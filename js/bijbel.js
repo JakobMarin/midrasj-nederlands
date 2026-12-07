@@ -77,3 +77,41 @@ export function renderVerse(v, { open = false } = {}) {
 export function hasParallel(verses) {
   return (verses || []).some((v) => (v.references || []).some((r) => r.marker == null));
 }
+
+const SEFARIA = 'https://www.sefaria.org';
+
+/** Alleen Sefaria-achtige refs: letters, cijfers, underscore, punt, komma, apostrof, koppelteken. */
+export function isSefariaRef(ref) {
+  return typeof ref === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.,'\-]*$/.test(ref);
+}
+
+export function sefariaUrl(ref) {
+  if (!isSefariaRef(ref)) return null;
+  return `${SEFARIA}/${encodeURIComponent(ref)}`;
+}
+
+/** "Bereshit_Rabbah.1.1" → "Bereshit Rabba 1:1" */
+export function sefariaLabel(ref) {
+  if (!ref) return '';
+  const [work, ...parts] = String(ref).split('.');
+  const name = work.replace(/_/g, ' ').replace(/\bRabbah\b/g, 'Rabba');
+  if (!parts.length) return name;
+  const loc = parts.every((p) => /^\d+[a-z]?$/i.test(p)) ? parts.join(':') : parts.join('.');
+  return `${name} ${loc}`;
+}
+
+export function renderSefariaSource(ref) {
+  const url = sefariaUrl(ref);
+  if (!url) return '';
+  return `<a class="ref" href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(sefariaLabel(ref))}</a>`;
+}
+
+/** Eén midrasj-passage: vertaling + optionele klikbare Sefaria-bron. */
+export function renderMidrashPassage(p) {
+  const verse = p?.verse_start ?? '?';
+  const text = p?.dutch_text || 'Nog geen vertaling';
+  const source = renderSefariaSource(p?.sefaria_ref);
+  return `<div class="midrash-block"><strong>${escapeHtml(verse)}</strong> ${escapeHtml(text)}`
+    + (source ? `<div class="midrash-source">Bron: ${source}</div>` : '')
+    + `</div>`;
+}

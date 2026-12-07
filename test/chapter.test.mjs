@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import handler from '../api/chapter.js';
 import { sanitizeHtml } from '../lib/sanitize-html.js';
-import { renderVerse, refHash, parseHash, refLabel } from '../js/bijbel.js';
+import { renderVerse, renderMidrashPassage, refHash, parseHash, refLabel, sefariaLabel, sefariaUrl } from '../js/bijbel.js';
 
 // Fixture: Genesis 1 in de vorm van het Openvertaling-antwoord met notes=1&refs=1&format=html
 // (afgeleid van https://github.com/code4missions/open-vertaling, CC0).
@@ -76,3 +76,25 @@ test('renderVerse escaped platte tekst en verwijzingshelpers', () => {
   assert.deepEqual(parseHash(''), { book: 'genesis', chapter: 1, verse: null, verseEnd: null });
   assert.deepEqual(parseHash('#<script>'), { book: 'genesis', chapter: 1, verse: null, verseEnd: null });
 });
+
+test('renderMidrashPassage: klikbare Sefaria-bron, ontbrekende ref weggelaten', () => {
+  const html = renderMidrashPassage({
+    verse_start: 1,
+    dutch_text: 'Uitleg',
+    sefaria_ref: 'Bereshit_Rabbah.1.1',
+  });
+  assert.match(html, /Bron: <a class="ref" href="https:\/\/www\.sefaria\.org\/Bereshit_Rabbah\.1\.1"/);
+  assert.match(html, /target="_blank"/);
+  assert.match(html, /rel="noopener"/);
+  assert.match(html, />Bereshit Rabba 1:1</);
+  assert.equal(sefariaLabel('Bereshit_Rabbah.1.1'), 'Bereshit Rabba 1:1');
+  assert.equal(sefariaUrl('Bereshit_Rabbah.1.1'), 'https://www.sefaria.org/Bereshit_Rabbah.1.1');
+  const none = renderMidrashPassage({ verse_start: 2, dutch_text: 'x' });
+  assert.ok(!/Bron:|sefaria\.org/.test(none));
+  const empty = renderMidrashPassage({ verse_start: 2, dutch_text: 'x', sefaria_ref: '' });
+  assert.ok(!/Bron:|sefaria\.org/.test(empty));
+  const bad = renderMidrashPassage({ verse_start: 1, dutch_text: '<b>x</b>', sefaria_ref: 'javascript:alert(1)' });
+  assert.match(bad, /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.ok(!/javascript:|sefaria\.org/.test(bad));
+});
+
