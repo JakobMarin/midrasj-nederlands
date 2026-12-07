@@ -1,14 +1,23 @@
 # Frontend Genesis 1
 
-Open `index.html` in een browser.
+## Lokaal testen met echte API
 
-### Lay-out
-- Links: bijbeltekst (Openvertaling-stijl)
-- Rechts: Midrasj als commentaar
-- Responsive (sidebar onder elkaar op mobiel)
+1. Zet je API-sleutel:
+   ```bash
+   export OPENVERTALING_API_KEY=jouw-sleutel
+   ```
+   Of maak een `.env` en laad die (bijv. met `dotenv`).
 
-### API
-De pagina is voorbereid op de Openvertaling-API.  
-Zet de sleutel in een lokale `.env` of backend-proxy (niet in client-side code).
+2. Start de proxy:
+   ```bash
+   node proxy/server.js
+   ```
 
-Volgende stap: echte API-koppeling + meer verzen van Genesis 1.
+3. Open `frontend/index.html` in je browser.
+
+De pagina haalt Genesis 1 op via de proxy (sleutel blijft server-side) en toont de Midrasj ernaast.
+
+## Volgende stappen
+- Meer Midrasj-passages toevoegen
+- Suggestieformulier
+- Hosting (bijv. Vercel/Netlify met serverless function)
