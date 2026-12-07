@@ -31,3 +31,10 @@ Openvertaling-lezer); het ↗-icoontje opent de passage op openvertaling.nl.
 Parallelle plaatsen (UBS, CC BY-SA 4.0) worden met bronvermelding getoond als de API ze meegeeft.
 
 Tests: `node --test test/chapter.test.mjs`
+
+## Midrasj per vers
+De midrasj-kolom is gegroepeerd per vers (`Vers 5`; passages die meerdere verzen beslaan staan onder hun
+`verse_start` met een label `Vers 2–5`; passages die ≥10 verzen beslaan staan onder "Hele hoofdstuk").
+Binnen een vers sorteren we numeriek op parasja en sectie uit `sefaria_ref`. Bij elk vers staat een knop
+"Midrasj (n)" (ook het versnummer is klikbaar) die naar de passages scrolt en ze markeert. Elke passage toont
+3 regels en klapt open met klik of de knop "Meer lezen"/"Minder". Tests: `node --test test/chapter.test.mjs`.

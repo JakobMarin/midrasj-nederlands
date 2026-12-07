@@ -51,7 +51,34 @@
     .error-box { padding: 0.8rem 1rem; background: #fff4f4; border: 1px solid #f0c4c4; border-radius: 4px; }
     .error-box a, .note a { color: var(--link); }
     .midrash h3 { margin-top: 0; font-size: 1.1rem; }
-    .midrash-block { margin-bottom: 1.6rem; font-size: 0.94rem; line-height: 1.55; }
+    .midrash-group { margin: 0 0 1.4rem; scroll-margin-top: 0.8rem; }
+    .midrash-heading { margin: 0 0 0.5rem; font-size: 0.95rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--border); }
+    .midrash-heading a { color: var(--link); text-decoration: none; }
+    .midrash-heading a:hover, .midrash-heading a:focus { text-decoration: underline; }
+    .midrash-count { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+    .midrash-block { margin: 0 0 1rem; padding-left: 0.6rem; border-left: 3px solid transparent; font-size: 0.94rem; line-height: 1.55; scroll-margin-top: 0.8rem; transition: border-color 1s; }
+    .midrash-block.match, .midrash-group.match > .midrash-heading { border-left-color: var(--link); }
+    .midrash-group.match > .midrash-heading { border-left: 3px solid var(--link); padding-left: 0.5rem; }
+    .midrash-meta { margin-bottom: 0.15rem; font-size: 0.78rem; }
+    a.midrash-range { color: var(--link); text-decoration: none; border: 1px solid #b9cdf7; border-radius: 10px; padding: 0 0.5rem; background: #fff; }
+    a.midrash-range:hover, a.midrash-range:focus { background: #eef4ff; }
+    .midrash-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; cursor: pointer; }
+    .midrash-block:not(.open):not(.no-clamp) .midrash-text {
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
+    }
+    .midrash-block.open .midrash-text, .midrash-block.no-clamp .midrash-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+    .midrash-block.no-clamp .midrash-text { cursor: auto; }
+    .midrash-block.no-clamp .midrash-toggle { display: none; }
+    .midrash-block .midrash-toggle { margin: 0.15rem 0 0; padding: 0.25rem 0.1rem; min-height: 32px; background: none; color: var(--link); font-size: 0.82rem; }
+    .midrash-block .midrash-toggle:hover { text-decoration: underline; }
+    button:focus-visible, a:focus-visible, .midrash-text:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    button.midrash-link { display: inline-block; margin: 0.25rem 0 0.1rem 1.4rem; padding: 0.15rem 0.6rem; min-height: 28px; font-size: 0.8rem; background: #fff; color: var(--link); border: 1px solid var(--link); border-radius: 12px; }
+    button.midrash-link:hover { background: #eef4ff; }
+    .verse-text strong.has-midrash { cursor: pointer; color: var(--link); }
+    .verse.midrash-flash { background: #fff6cc; transition: background 1.5s; }
+    .midrash-credit { margin-top: 0.5rem; }
+    .midrash-group .midrash-verse { display: none; } /* het kopje noemt het vers al */
     .midrash-source { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
     .midrash-block strong { color: var(--accent); }
     .note { font-size: 0.82rem; color: var(--muted); margin-top: 1.5rem; }
@@ -97,16 +124,20 @@
   </div>
 
   <script type="module">
-    import { renderVerse, renderMidrashPassage, parseHash, externalUrl, escapeHtml, hasParallel } from './js/bijbel.js';
+    import { renderVerse, renderMidrashSection, midrashCounts, parseHash, externalUrl, escapeHtml, hasParallel } from './js/bijbel.js';
 
     const $ = (id) => document.getElementById(id);
     const DEFAULT = { book: 'genesis', chapter: 1 };
     let current = null;
     let loadToken = 0;
+    let passages = null;   // midrasj van dit hoofdstuk (null = nog niet geladen)
+    let versesShown = false;
 
     async function loadChapter({ book, chapter, verse, verseEnd }) {
       const token = ++loadToken;
       const isGen1 = book === 'genesis' && chapter === 1;
+      passages = null;
+      versesShown = false;
       $('verses').textContent = 'Laden…';
       $('toolbar').hidden = true;
       $('ubs-note').hidden = true;
@@ -139,6 +170,8 @@
         const target = verse != null ? $(`v${verse}`) : null;
         if (target) target.scrollIntoView({ block: 'center' });
         else window.scrollTo(0, 0);
+        versesShown = true;
+        decorateVerses();
       } catch (err) {
         if (token !== loadToken) return;
         $('verses').innerHTML = `<div class="error-box"><p>Fout: ${escapeHtml(err.message)}.${err.notFound ? '' : ' Controleer de environment variables op Vercel.'}</p>`
@@ -151,13 +184,16 @@
       box.textContent = 'Laden…';
       try {
         const res = await fetch(`/api/midrash?book=${encodeURIComponent(book)}&chapter=${chapter}`);
-        const passages = await res.json();
+        const data = await res.json();
         if (book !== current?.book || chapter !== current?.chapter) return;
-        if (Array.isArray(passages) && passages.length) {
-          box.innerHTML = passages.map(renderMidrashPassage).join('');
+        passages = Array.isArray(data) ? data : [];
+        if (passages.length) {
+          box.innerHTML = renderMidrashSection(passages, { book, chapter });
+          updateClamps();
         } else {
           box.innerHTML = '<p>Nog geen Midrasj-passages in de database. Seed-data volgt.</p>';
         }
+        decorateVerses();
       } catch (err) {
         box.innerHTML = `<p>Fout bij laden Midrasj: ${escapeHtml(err.message)}</p>`;
       }
@@ -192,6 +228,75 @@
         setTimeout(() => li.classList.remove('flash'), 1600);
       }
     }
+
+    // ---- Midrasj ↔ vers ----
+    // Bij elk vers met midrasj: een knop "Midrasj (n)"; ook het versnummer is klikbaar.
+    function decorateVerses() {
+      if (!versesShown || !passages) return;
+      const counts = midrashCounts(passages);
+      document.querySelectorAll('#verses .verse').forEach((el) => {
+        const n = counts[el.dataset.verse];
+        if (!n || el.querySelector('.midrash-link')) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'midrash-link';
+        b.dataset.verse = el.dataset.verse;
+        b.textContent = `Midrasj (${n})`;
+        b.title = `Toon de midrasj bij vers ${el.dataset.verse}`;
+        b.setAttribute('aria-label', `Midrasj bij vers ${el.dataset.verse}: ${n} passage${n === 1 ? '' : 's'}, ga naar de midrasj`);
+        el.appendChild(b);
+        const num = el.querySelector('.verse-text > strong');
+        if (num) { num.classList.add('has-midrash'); num.title = `Toon de midrasj bij vers ${el.dataset.verse}`; }
+      });
+    }
+
+    let matchTimer = 0;
+    function jumpToMidrash(verse) {
+      const blocks = [...document.querySelectorAll('#midrash-content .midrash-block')]
+        .filter((b) => !b.closest('#mg-hoofdstuk') && verse >= Number(b.dataset.start) && verse <= Number(b.dataset.end));
+      if (!blocks.length) return;
+      document.querySelectorAll('#midrash-content .match').forEach((e) => e.classList.remove('match'));
+      blocks.forEach((b) => { b.classList.add('match'); b.closest('.midrash-group')?.classList.add('match'); });
+      blocks[0].closest('.midrash-group').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      clearTimeout(matchTimer);
+      matchTimer = setTimeout(() => document.querySelectorAll('#midrash-content .match').forEach((e) => e.classList.remove('match')), 5000);
+    }
+
+    // Standaard 3 regels; klik of knop klapt uit. Korte passages hebben geen knop nodig.
+    function updateClamps() {
+      document.querySelectorAll('#midrash-content .midrash-block:not(.open)').forEach((b) => {
+        const t = b.querySelector('.midrash-text');
+        b.classList.remove('no-clamp');
+        if (t.scrollHeight <= t.clientHeight + 1) b.classList.add('no-clamp');
+      });
+    }
+    function toggleBlock(block) {
+      const open = block.classList.toggle('open');
+      const btn = block.querySelector('.midrash-toggle');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Minder' : 'Meer lezen';
+      if (!open) {
+        updateClamps();
+        const r = block.getBoundingClientRect();
+        if (r.top < 0) block.scrollIntoView({ block: 'nearest' });
+      }
+    }
+    $('midrash-content').addEventListener('click', (e) => {
+      if (e.target.closest('a')) return; // Bron- en verslinks gewoon laten werken
+      const block = e.target.closest('.midrash-block');
+      if (!block || block.classList.contains('no-clamp')) return;
+      if (e.target.closest('.midrash-text') && String(window.getSelection()).length) return; // tekst selecteren
+      if (e.target.closest('.midrash-text') || e.target.closest('.midrash-toggle')) toggleBlock(block);
+    });
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(updateClamps, 150); });
+    document.fonts?.ready.then(updateClamps);
+
+    $('verses').addEventListener('click', (e) => {
+      const b = e.target.closest('button.midrash-link') || e.target.closest('strong.has-midrash')?.closest('.verse')?.querySelector('button.midrash-link');
+      if (b) jumpToMidrash(Number(b.dataset.verse));
+    });
+
     $('verses').addEventListener('click', (e) => {
       const m = e.target.closest('sup.note-marker');
       if (m) openNote(m);
