@@ -2,19 +2,23 @@
 
 Open-source project om de klassieke Midrasj beschikbaar te maken in helder Nederlands, gekoppeld aan de Openvertaling.
 
-## Doel
-- Leesbaar per bijbelboek (start: de vijf boeken van Mozes)
-- Volledig doorzoekbaar
-- Lay-out in de geest van Openvertaling (bijbeltekst + Midrasj als commentaar)
-- Community-suggesties voor betere vertalingen
-- Leesniveau 16-18 jaar
+## Stack
+- **Frontend**: statische HTML (GitHub Pages of Vercel)
+- **API**: Vercel Serverless Functions
+- **Database**: Supabase (PostgreSQL)
+- **Bijbeltekst**: Openvertaling API
+- **Bron Midrasj**: Sefaria
 
-## Bronnen
-- Hebreeuwse tekst: Sefaria (public domain)
-- Bijbeltekst: Openvertaling API (CC0)
+## Deployen op Vercel
+1. Importeer deze GitHub-repo in Vercel.
+2. Zet de volgende Environment Variables:
+   - `OPENVERTALING_API_KEY`
+   - `SUPABASE_URL`
+   - `SUPABASE_ANON_KEY`
+3. Deploy.
 
-## Technische opzet
-Zie `docs/ARCHITECTURE.md` en `database/schema.sql`.
+## Database
+Voer `database/schema.sql` uit in de Supabase SQL Editor.
 
-## Bijdragen
-Suggesties en pull requests zijn welkom. Start met Bereshit Rabbah.
+## Lokaal ontwikkelen
+Zie eerdere instructies of gebruik `vercel dev`.

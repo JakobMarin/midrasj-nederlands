@@ -26,13 +26,11 @@
     .chapter-summary { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; font-style: italic; }
     h2 { font-size: 1.25rem; margin: 1.5rem 0 1rem; }
     .verse { margin: 0.8rem 0; font-size: 1.05rem; }
-    .crossrefs { font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0 0.8rem 1.2rem; }
     .midrash h3 { margin-top: 0; font-size: 1.1rem; }
     .midrash-block { margin-bottom: 1.6rem; font-size: 0.94rem; line-height: 1.55; }
     .midrash-block strong { color: var(--accent); }
     .note { font-size: 0.82rem; color: var(--muted); margin-top: 1.5rem; }
     button { background: var(--accent); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin-top: 0.5rem; }
-    button:hover { opacity: 0.9; }
     @media (max-width: 800px) {
       .container { flex-direction: column; }
       .midrash { border-left: none; border-top: 1px solid var(--border); }
@@ -51,79 +49,60 @@
   </header>
 
   <div class="container">
-    <main class="bible" id="bible">
+    <main class="bible">
       <p class="chapter-summary">God schept de hemel en de aarde. Op de eerste dag het licht, op de tweede dag het uitspansel, op de derde dag het droge land en de planten, op de vierde dag zon, maan en sterren, op de vijfde dag de dieren in water en lucht, op de zesde dag de landdieren en de mens.</p>
       <h2>De schepping van hemel en aarde</h2>
       <div id="verses">Laden…</div>
-      <p class="note">Tekst wordt opgehaald via de Openvertaling-API (via lokale proxy).</p>
+      <p class="note">Tekst via Openvertaling-API (serverless function).</p>
     </main>
 
-    <aside class="midrash" id="midrash">
+    <aside class="midrash">
       <h3>Midrasj – Bereshit Rabbah 1</h3>
       <div id="midrash-content">Laden…</div>
       <button onclick="suggest()">Suggestie doen</button>
-      <p class="note">Nederlandse vertaling op leesniveau 16-18 jaar. Bron: Sefaria (public domain).</p>
+      <p class="note">Nederlandse vertaling op leesniveau 16-18 jaar. Opgeslagen in Supabase.</p>
     </aside>
   </div>
 
   <script>
-    const exampleMidrash = [
-      {
-        n: 1,
-        text: "Rabbi Hosjaja de Grote begon zijn uitleg met deze woorden uit Spreuken (8:30): \"Ik was bij Hem als een amon, en ik was elke dag Zijn vreugde...\" Het woord amon kan verschillende dingen betekenen: een oppasser of verzorger, iets dat bedekt of verborgen is, of iets groots. Een andere uitleg: amon betekent \"vakman\". De Tora zegt: \"Ik was het gereedschap waarmee de Heilige, gezegend zij Hij, Zijn werk deed.\" Vergelijk het met een gewone koning die een paleis wil bouwen. Hij doet dat niet zomaar uit zijn hoofd, maar vraagt een vakman die tekeningen en aantekeningen heeft. Zo keek God in de Tora en schiep Hij de wereld. Daarom zegt de Tora: \"In het begin schiep God...\" En \"begin\" (resjiet) betekent hier de Tora (Spreuken 8:22)."
-      },
-      {
-        n: 2,
-        text: "Rabbi Jehosjoea van Sichnin zei in naam van Rabbi Levi: \"De kracht van Zijn werken heeft Hij aan Zijn volk verteld, om hun het erfdeel van de volken te geven\" (Psalm 111:6). Waarom liet God aan Israël zien wat er op de eerste dag was geschapen en wat op de tweede dag? Zodat de andere volken niet tegen Israël zouden zeggen: \"Jullie zijn een volk van dieven!\" Israël kan dan antwoorden: \"En jullie dan? Jullie land is ook van anderen afgenomen.\" De hele wereld behoort aan God. Toen Hij dat wilde, gaf Hij het aan jullie. En toen Hij dat wilde, nam Hij het weer en gaf Hij het aan ons."
+    async function loadChapter() {
+      try {
+        const res = await fetch('/api/chapter?book=genesis&chapter=1');
+        const data = await res.json();
+        if (data.verses) {
+          document.getElementById('verses').innerHTML = data.verses.map(v =>
+            `<div class="verse"><strong>${v.verse}</strong> ${v.text}</div>`
+          ).join('');
+        } else {
+          throw new Error('Geen verzen');
+        }
+      } catch (err) {
+        document.getElementById('verses').innerHTML = `<p>Fout: ${err.message}. Deploy op Vercel voor echte data.</p>`;
       }
-    ];
-
-    function renderVerses(verses) {
-      const container = document.getElementById('verses');
-      container.innerHTML = verses.map(v => `
-        <div class="verse">
-          <strong>${v.verse}</strong> ${v.text}
-        </div>
-      `).join('');
     }
 
-    function renderMidrash(passages) {
-      const container = document.getElementById('midrash-content');
-      container.innerHTML = passages.map(p => `
-        <div class="midrash-block">
-          <strong>${p.n}</strong> ${p.text}
-        </div>
-      `).join('');
+    async function loadMidrash() {
+      try {
+        const res = await fetch('/api/midrash?book=genesis&chapter=1');
+        const passages = await res.json();
+        if (Array.isArray(passages) && passages.length) {
+          document.getElementById('midrash-content').innerHTML = passages.map(p =>
+            `<div class="midrash-block"><strong>${p.verse_start || '?'}</strong> ${p.dutch_text || 'Nog geen vertaling'}</div>`
+          ).join('');
+        } else {
+          document.getElementById('midrash-content').innerHTML = '<p>Nog geen Midrasj-passages in de database.</p>';
+        }
+      } catch (err) {
+        document.getElementById('midrash-content').innerHTML = `<p>Fout bij laden Midrasj: ${err.message}</p>`;
+      }
     }
 
     function suggest() {
-      alert('Suggestieformulier komt hier (community-input).');
+      alert('Suggestieformulier volgt (schrijft naar Supabase).');
     }
 
-    async function loadChapter() {
-      try {
-        // Lokale proxy (start met: node proxy/server.js)
-        const res = await fetch('http://localhost:3001/chapter?book=genesis&chapter=1');
-        if (!res.ok) throw new Error('Proxy niet bereikbaar');
-        const data = await res.json();
-        if (data.verses) {
-          renderVerses(data.verses);
-        } else {
-          document.getElementById('verses').innerHTML = '<p>Geen verzen ontvangen. Controleer de proxy.</p>';
-        }
-      } catch (err) {
-        document.getElementById('verses').innerHTML = `<p>Fout bij laden: ${err.message}. Start de proxy (node proxy/server.js) of gebruik de voorbeelddata.</p>`;
-        // Fallback naar voorbeelden
-        renderVerses([
-          { verse: 1, text: "In het begin schiep God de hemel en de aarde." },
-          { verse: 2, text: "De aarde nu was woest en leeg, en duisternis was op de afgrond; en de Geest van God zweefde op de wateren." },
-          { verse: 3, text: "En God zeide: Er zij licht! En er was licht." }
-        ]);
-      }
-    }
-
-    renderMidrash(exampleMidrash);
     loadChapter();
+    loadMidrash();
   </script>
 </body>
 </html>
