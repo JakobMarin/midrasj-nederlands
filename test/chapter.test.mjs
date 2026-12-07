@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import handler from '../api/chapter.js';
 import { sanitizeHtml } from '../lib/sanitize-html.js';
-import { renderVerse, renderMidrashPassage, refHash, parseHash, refLabel, sefariaLabel, sefariaUrl } from '../js/bijbel.js';
+import { renderVerse, renderMidrashPassage, refHash, parseHash, refLabel, sefariaLabel, sefariaUrl,
+  parseSefariaRef, sortPassages, groupPassages, midrashCounts, isWholeChapter, renderMidrashSection, SEFARIA_RABBAH_URL } from '../js/bijbel.js';
 
 // Fixture: Genesis 1 in de vorm van het Openvertaling-antwoord met notes=1&refs=1&format=html
 // (afgeleid van https://github.com/code4missions/open-vertaling, CC0).
@@ -98,3 +99,69 @@ test('renderMidrashPassage: klikbare Sefaria-bron, ontbrekende ref weggelaten', 
   assert.ok(!/javascript:|sefaria\.org/.test(bad));
 });
 
+
+const midrashFixture = JSON.parse(readFileSync(new URL('./fixtures/midrash-genesis-1.json', import.meta.url)));
+const P = (ref, a, b = a) => ({ sefaria_ref: ref, verse_start: a, verse_end: b, dutch_text: `t ${ref}` });
+
+test('parseSefariaRef: numeriek, niet als string', () => {
+  assert.deepEqual(parseSefariaRef('Bereshit_Rabbah.42.3'), { parasha: 42, section: 3 });
+  assert.deepEqual(parseSefariaRef('Bereshit_Rabbah.3.12'), { parasha: 3, section: 12 });
+  assert.equal(parseSefariaRef(null).parasha, Infinity);
+});
+
+test('sortPassages: verse_start, dan parasha en sectie numeriek', () => {
+  const sorted = sortPassages([
+    P('Bereshit_Rabbah.10.2', 5), P('Bereshit_Rabbah.9.20', 5), P('Bereshit_Rabbah.9.3', 5),
+    P('Bereshit_Rabbah.1.1', 2), P('Bereshit_Rabbah.3.12', 5), P('Bereshit_Rabbah.3.8', 5),
+  ]);
+  assert.deepEqual(sorted.map((p) => p.sefaria_ref), [
+    'Bereshit_Rabbah.1.1', 'Bereshit_Rabbah.3.8', 'Bereshit_Rabbah.3.12',
+    'Bereshit_Rabbah.9.3', 'Bereshit_Rabbah.9.20', 'Bereshit_Rabbah.10.2',
+  ]);
+});
+
+test('groupPassages: per verse_start, hoofdstukbrede passage apart', () => {
+  const { groups, whole } = groupPassages([
+    P('Bereshit_Rabbah.42.3', 3, 31), P('Bereshit_Rabbah.3.8', 2, 5), P('Bereshit_Rabbah.1.2', 2),
+    P('Bereshit_Rabbah.1.1', 1), P('Bereshit_Rabbah.1.5', 1, 2),
+  ]);
+  assert.deepEqual(groups.map((g) => [g.verse, g.passages.map((p) => p.sefaria_ref)]), [
+    [1, ['Bereshit_Rabbah.1.1', 'Bereshit_Rabbah.1.5']],
+    [2, ['Bereshit_Rabbah.1.2', 'Bereshit_Rabbah.3.8']],
+  ]);
+  assert.deepEqual(whole.map((p) => p.sefaria_ref), ['Bereshit_Rabbah.42.3']);
+  assert.ok(isWholeChapter(P('x.1.1', 3, 31)) && !isWholeChapter(P('x.1.1', 2, 5)));
+  assert.deepEqual(midrashCounts([P('a.1.1', 1), P('a.1.2', 1, 3), P('a.9.9', 3, 31)]), { 1: 2, 2: 1, 3: 1 });
+});
+
+test('echte Genesis 1-data: alle 101 passages, gesorteerd, 42.3 apart', () => {
+  const { groups, whole } = groupPassages(midrashFixture);
+  assert.equal(groups.reduce((n, g) => n + g.passages.length, 0) + whole.length, midrashFixture.length);
+  assert.deepEqual(whole.map((p) => p.sefaria_ref), ['Bereshit_Rabbah.42.3']);
+  const verses = groups.map((g) => g.verse);
+  assert.deepEqual(verses, [...verses].sort((a, b) => a - b));
+  assert.equal(new Set(verses).size, verses.length);
+  const counts = midrashCounts(midrashFixture);
+  // Deze verzen hebben geen eigen passage; alleen de hoofdstukbrede (42.3) dekt ze.
+  const without = [];
+  for (let v = 1; v <= 31; v++) if (!counts[v]) without.push(v);
+  assert.deepEqual(without, [19, 23, 29, 30]);
+  for (const g of groups) {
+    const keys = g.passages.map((p) => Object.values(parseSefariaRef(p.sefaria_ref)));
+    assert.deepEqual(keys, [...keys].sort((a, b) => a[0] - b[0] || a[1] - b[1]));
+  }
+});
+
+test('renderMidrashSection: kopjes, uitklapknop, bronlink en CC-BY-regel', () => {
+  const html = renderMidrashSection([P('Bereshit_Rabbah.3.8', 2, 5), P('Bereshit_Rabbah.1.1', 2)], { book: 'genesis', chapter: 1 });
+  assert.match(html, /id="mg-2"/);
+  assert.match(html, /<a href="#genesis\/1\/2" title="[^"]*">Vers 2<\/a>/);
+  assert.match(html, /class="midrash-range" href="#genesis\/1\/2-5"[^>]*>Vers 2–5</);
+  assert.equal((html.match(/class="midrash-toggle" aria-expanded="false"/g) || []).length, 2);
+  assert.match(html, /aria-controls="m-Bereshit_Rabbah_3_8-2-5-t"/);
+  assert.match(html, /Bron: <a class="ref" href="https:\/\/www\.sefaria\.org\/Bereshit_Rabbah\.3\.8"/);
+  assert.match(html, /Vertaling gebaseerd op <a [^>]*href="https:\/\/www\.sefaria\.org\/texts\/Midrash\/Aggadah\/Midrash%20Rabbah"[^>]*>The Sefaria Midrash Rabbah<\/a> \(CC-BY\)/);
+  assert.equal(SEFARIA_RABBAH_URL, 'https://www.sefaria.org/texts/Midrash/Aggadah/Midrash%20Rabbah');
+  const whole = renderMidrashSection([P('Bereshit_Rabbah.42.3', 3, 31)]);
+  assert.match(whole, /id="mg-hoofdstuk"[^>]*>.*Hele hoofdstuk.*Vers 3–31/s);
+});
