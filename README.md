@@ -22,3 +22,12 @@ Voer `database/schema.sql` uit in de Supabase SQL Editor.
 
 ## Lokaal ontwikkelen
 Zie eerdere instructies of gebruik `vercel dev`.
+
+## Kanttekeningen en tekstverwijzingen
+`/api/chapter` vraagt bij Openvertaling `notes=1&refs=1&format=html` op: per vers de kanttekeningen
+(uitklapbaar onder het vers) en de tekstverwijzingen (blauw, klikbaar). Een verwijzing laadt het
+hoofdstuk in dezelfde pagina via een hash zoals `#psalmen/33/6` (hetzelfde formaat als de
+Openvertaling-lezer); het ↗-icoontje opent de passage op openvertaling.nl.
+Parallelle plaatsen (UBS, CC BY-SA 4.0) worden met bronvermelding getoond als de API ze meegeeft.
+
+Tests: `node --test test/chapter.test.mjs`

@@ -12,6 +12,7 @@
       --sidebar: #f7f7f7;
       --border: #e5e5e5;
       --accent: #2c5aa0;
+      --link: #0b5fff;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
@@ -26,6 +27,29 @@
     .chapter-summary { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; font-style: italic; }
     h2 { font-size: 1.25rem; margin: 1.5rem 0 1rem; }
     .verse { margin: 0.8rem 0; font-size: 1.05rem; }
+    .verse-text { margin: 0; }
+    .verse.target { background: #eef4ff; border-left: 3px solid var(--link); padding: 0.3rem 0.6rem; margin-left: -0.75rem; border-radius: 0 4px 4px 0; }
+    .god-speaks, .direct-speech { font-style: normal; }
+    .ov-added { font-style: italic; }
+    sup.note-marker { font-size: 0.65em; color: var(--link); cursor: pointer; margin: 0 1px; font-weight: 600; user-select: none; }
+    sup.note-marker:hover, sup.note-marker:focus { text-decoration: underline; outline: none; }
+    details.notes { margin: 0.35rem 0 0.2rem 1.4rem; font-size: 0.88rem; color: var(--muted); }
+    details.notes > summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; width: fit-content; }
+    details.notes > summary:hover { color: var(--link); }
+    details.notes ul { list-style: none; margin: 0.4rem 0 0.2rem; padding: 0.5rem 0.8rem; background: #f7f9fc; border-left: 3px solid var(--border); border-radius: 0 4px 4px 0; }
+    details.notes li { margin: 0.35rem 0; line-height: 1.5; color: var(--text); }
+    details.notes li.flash { background: #fff6cc; transition: background 1.5s; }
+    .note-label { display: inline-block; min-width: 1.4em; font-weight: 600; color: var(--muted); font-size: 0.8rem; }
+    .parallel { margin: 0.3rem 0 0; padding: 0 0.8rem; }
+    a.ref { color: var(--link); text-decoration: none; border-bottom: 1px dotted var(--link); }
+    a.ref:hover, a.ref:focus { text-decoration: underline; border-bottom-style: solid; }
+    a.ref-ext { color: var(--link); text-decoration: none; font-size: 0.7em; vertical-align: super; margin-left: 1px; opacity: 0.7; }
+    a.ref-ext:hover { opacity: 1; }
+    .ref-sep { color: var(--muted); }
+    .toolbar { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin: 0 0 1rem; font-size: 0.85rem; }
+    .toolbar button { margin-top: 0; background: #fff; color: var(--link); border: 1px solid var(--link); }
+    .error-box { padding: 0.8rem 1rem; background: #fff4f4; border: 1px solid #f0c4c4; border-radius: 4px; }
+    .error-box a, .note a { color: var(--link); }
     .midrash h3 { margin-top: 0; font-size: 1.1rem; }
     .midrash-block { margin-bottom: 1.6rem; font-size: 0.94rem; line-height: 1.55; }
     .midrash-block strong { color: var(--accent); }
@@ -39,8 +63,8 @@
 </head>
 <body>
   <header>
-    <div class="breadcrumb">Oude Testament · Openvertaling + Midrasj</div>
-    <h1>Genesis 1</h1>
+    <div class="breadcrumb" id="breadcrumb">Oude Testament · Openvertaling + Midrasj</div>
+    <h1 id="title">Genesis 1</h1>
     <div class="links">
       <a href="#">Inleiding op Genesis</a>
       <a href="#">Revisie voorstellen</a>
@@ -50,59 +74,146 @@
 
   <div class="container">
     <main class="bible">
-      <p class="chapter-summary">God schept de hemel en de aarde. Op de eerste dag het licht, op de tweede dag het uitspansel, op de derde dag het droge land en de planten, op de vierde dag zon, maan en sterren, op de vijfde dag de dieren in water en lucht, op de zesde dag de landdieren en de mens.</p>
-      <h2>De schepping van hemel en aarde</h2>
+      <p class="chapter-summary" id="chapter-summary">God schept de hemel en de aarde. Op de eerste dag het licht, op de tweede dag het uitspansel, op de derde dag het droge land en de planten, op de vierde dag zon, maan en sterren, op de vijfde dag de dieren in water en lucht, op de zesde dag de landdieren en de mens.</p>
+      <h2 id="section-title">De schepping van hemel en aarde</h2>
+      <div class="toolbar" id="toolbar" hidden>
+        <button type="button" id="toggle-notes">Alle kanttekeningen openen</button>
+        <span>Klik op een <sup class="note-marker">nummer of letter</sup> in de tekst om de kanttekening te openen.</span>
+      </div>
       <div id="verses">Laden…</div>
-      <p class="note">Tekst via Openvertaling-API (serverless function).</p>
+      <p class="note">Tekst en kanttekeningen via <a href="https://openvertaling.nl" target="_blank" rel="noopener">Openvertaling</a> (serverless function).
+        <span id="ext-link"></span>
+        <span id="ubs-note" hidden>Parallelle plaatsen: UBS Parallel Passage Database, © 2023 United Bible Societies, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</span>
+      </p>
     </main>
 
     <aside class="midrash">
-      <h3>Midrasj – Bereshit Rabbah 1</h3>
+      <h3 id="midrash-title">Midrasj – Bereshit Rabbah 1</h3>
       <div id="midrash-content">Laden…</div>
       <button onclick="suggest()">Suggestie doen</button>
       <p class="note">Nederlandse vertaling op leesniveau 16-18 jaar. Opgeslagen in Supabase.</p>
     </aside>
   </div>
 
-  <script>
-    async function loadChapter() {
+  <script type="module">
+    import { renderVerse, parseHash, externalUrl, escapeHtml, hasParallel } from './js/bijbel.js';
+
+    const $ = (id) => document.getElementById(id);
+    const DEFAULT = { book: 'genesis', chapter: 1 };
+    let current = null;
+    let loadToken = 0;
+
+    async function loadChapter({ book, chapter, verse, verseEnd }) {
+      const token = ++loadToken;
+      const isGen1 = book === 'genesis' && chapter === 1;
+      $('verses').textContent = 'Laden…';
+      $('toolbar').hidden = true;
+      $('ubs-note').hidden = true;
+      $('chapter-summary').hidden = !isGen1;
+      $('section-title').hidden = !isGen1;
+      $('midrash-title').textContent = isGen1 ? 'Midrasj – Bereshit Rabbah 1' : 'Midrasj';
+      const ext = externalUrl({ book, chapter });
+      $('ext-link').innerHTML = `<a href="${escapeHtml(ext)}" target="_blank" rel="noopener">Dit hoofdstuk op openvertaling.nl ↗</a>`;
+      loadMidrash(book, chapter);
       try {
-        const res = await fetch('/api/chapter?book=genesis&chapter=1');
+        const res = await fetch(`/api/chapter?book=${encodeURIComponent(book)}&chapter=${chapter}`);
         const data = await res.json();
-        if (data.verses) {
-          document.getElementById('verses').innerHTML = data.verses.map(v =>
-            `<div class="verse"><strong>${v.verse}</strong> ${v.text}</div>`
-          ).join('');
-        } else {
-          throw new Error('Geen verzen');
+        if (token !== loadToken) return;
+        if (!res.ok || !data.verses) {
+          const e = new Error(data.error === 'not_found' ? 'Dit boek of hoofdstuk bestaat niet in de Openvertaling' : (data.error || 'Geen verzen'));
+          e.notFound = data.error === 'not_found';
+          throw e;
         }
+        const name = (data.book && data.book.name) || book;
+        $('title').textContent = `${name} ${chapter}`;
+        document.title = `${name} ${chapter} – Openvertaling + Midrasj`;
+        $('breadcrumb').textContent = `${data.book && data.book.testament === 'NT' ? 'Nieuwe Testament' : data.book && data.book.testament === 'AP' ? 'Apocriefen' : 'Oude Testament'} · Openvertaling + Midrasj`;
+        const inRange = (n) => verse != null && n >= verse && n <= (verseEnd ?? verse);
+        $('verses').innerHTML = data.verses.map((v) => renderVerse(v, { open: false })).join('');
+        data.verses.forEach((v) => { if (inRange(v.verse)) $(`v${v.verse}`)?.classList.add('target'); });
+        document.querySelectorAll('sup.note-marker').forEach((s) => { s.tabIndex = 0; s.setAttribute('role', 'button'); s.title = 'Toon kanttekening'; });
+        $('toolbar').hidden = !document.querySelector('details.notes');
+        $('toggle-notes').textContent = 'Alle kanttekeningen openen';
+        $('ubs-note').hidden = !hasParallel(data.verses);
+        const target = verse != null ? $(`v${verse}`) : null;
+        if (target) target.scrollIntoView({ block: 'center' });
+        else window.scrollTo(0, 0);
       } catch (err) {
-        document.getElementById('verses').innerHTML = `<p>Fout: ${err.message}. Controleer de environment variables op Vercel.</p>`;
+        if (token !== loadToken) return;
+        $('verses').innerHTML = `<div class="error-box"><p>Fout: ${escapeHtml(err.message)}.${err.notFound ? '' : ' Controleer de environment variables op Vercel.'}</p>`
+          + `<p><a href="${escapeHtml(ext)}" target="_blank" rel="noopener">Open dit hoofdstuk op openvertaling.nl ↗</a></p></div>`;
       }
     }
 
-    async function loadMidrash() {
+    async function loadMidrash(book, chapter) {
+      const box = $('midrash-content');
+      box.textContent = 'Laden…';
       try {
-        const res = await fetch('/api/midrash?book=genesis&chapter=1');
+        const res = await fetch(`/api/midrash?book=${encodeURIComponent(book)}&chapter=${chapter}`);
         const passages = await res.json();
+        if (book !== current?.book || chapter !== current?.chapter) return;
         if (Array.isArray(passages) && passages.length) {
-          document.getElementById('midrash-content').innerHTML = passages.map(p =>
+          box.innerHTML = passages.map(p =>
             `<div class="midrash-block"><strong>${p.verse_start || '?'}</strong> ${p.dutch_text || 'Nog geen vertaling'}</div>`
           ).join('');
         } else {
-          document.getElementById('midrash-content').innerHTML = '<p>Nog geen Midrasj-passages in de database. Seed-data volgt.</p>';
+          box.innerHTML = '<p>Nog geen Midrasj-passages in de database. Seed-data volgt.</p>';
         }
       } catch (err) {
-        document.getElementById('midrash-content').innerHTML = `<p>Fout bij laden Midrasj: ${err.message}</p>`;
+        box.innerHTML = `<p>Fout bij laden Midrasj: ${escapeHtml(err.message)}</p>`;
       }
     }
 
-    function suggest() {
-      alert('Suggestieformulier volgt (schrijft naar Supabase).');
+    function route() {
+      const target = parseHash(location.hash, DEFAULT);
+      const sameChapter = current && current.book === target.book && current.chapter === target.chapter;
+      current = target;
+      if (sameChapter && $('verses').querySelector('.verse')) {
+        // Zelfde hoofdstuk: alleen het gemarkeerde vers verplaatsen.
+        document.querySelectorAll('.verse.target').forEach((e) => e.classList.remove('target'));
+        if (target.verse != null) {
+          for (let n = target.verse; n <= (target.verseEnd ?? target.verse); n++) $(`v${n}`)?.classList.add('target');
+          $(`v${target.verse}`)?.scrollIntoView({ block: 'center' });
+        }
+        return;
+      }
+      loadChapter(target);
     }
 
-    loadChapter();
-    loadMidrash();
+    // Klik op een kanttekeningmarkering → open de kanttekening onder dat vers.
+    function openNote(marker) {
+      const verseEl = marker.closest('.verse');
+      const details = verseEl && verseEl.querySelector('details.notes');
+      if (!details) return;
+      details.open = true;
+      const li = [...details.querySelectorAll('li[data-marker]')].find((e) => e.dataset.marker === marker.dataset.note);
+      if (li) {
+        li.classList.add('flash');
+        li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        setTimeout(() => li.classList.remove('flash'), 1600);
+      }
+    }
+    $('verses').addEventListener('click', (e) => {
+      const m = e.target.closest('sup.note-marker');
+      if (m) openNote(m);
+    });
+    $('verses').addEventListener('keydown', (e) => {
+      const m = e.target.closest && e.target.closest('sup.note-marker');
+      if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openNote(m); }
+    });
+    $('toggle-notes').addEventListener('click', () => {
+      const all = [...document.querySelectorAll('details.notes')];
+      const open = all.some((d) => !d.open);
+      all.forEach((d) => { d.open = open; });
+      $('toggle-notes').textContent = open ? 'Alle kanttekeningen sluiten' : 'Alle kanttekeningen openen';
+    });
+
+    window.suggest = function suggest() {
+      alert('Suggestieformulier volgt (schrijft naar Supabase).');
+    };
+
+    window.addEventListener('hashchange', route);
+    route();
   </script>
 </body>
 </html>

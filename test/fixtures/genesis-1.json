@@ -1,0 +1,939 @@
+{
+ "result": "1",
+ "book": {
+  "slug": "genesis",
+  "name": "Genesis",
+  "testament": "OT"
+ },
+ "chapter": 1,
+ "edition": "ov",
+ "verses": [
+  {
+   "verse": 1,
+   "text": "In het begin schiep God de hemel en de aarde.",
+   "html": "In <sup class=\"note-marker\" data-note=\"1\">1</sup><sup class=\"note-marker\" data-note=\"a\">a</sup>het begin <sup class=\"note-marker\" data-note=\"2\">2</sup>schiep God de <sup class=\"note-marker\" data-note=\"3\">3</sup>hemel en de aarde.",
+   "notes": [
+    {
+     "marker": "1",
+     "kind": "explanatory",
+     "text": "Van de tijd van de schepping van alle schepselen, die door de schepping in het bestaan zijn gekomen; omdat zij daarvoor niet bestonden, maar alleen God, die zonder begin is. Ps. 90:2, Spr. 8:22-23, Kol. 1:17. Vergelijk dit met Joh. 1:1."
+    },
+    {
+     "marker": "a",
+     "kind": "crossref",
+     "text": "Job 38:4, Ps. 33:6, 89:12, 136:5, Hand. 14:15, 17:24, Hebr. 11:3."
+    },
+    {
+     "marker": "2",
+     "kind": "explanatory",
+     "text": "Scheppen betekent in dit hoofdstuk en elders: iets voortreffelijks maken dat er eerder niet was; hetzij uit niets (vers 1), of uit iets anders dat uit niets geschapen was (vers 21, 27). Over het Hebreeuwse woord Elohim (אֱלֹהִים), dat is God, zie hfdst. 20, bij vers 13."
+    },
+    {
+     "marker": "3",
+     "kind": "explanatory",
+     "text": "Met hemel, of hemelen (dit woord wordt bij de Hebreeën niet in het enkelvoud gebruikt) en aarde, kan men in dit eerste vers verstaan: de hemel en aarde zoals ze op de eerste dag zijn geschapen, of de hele wereld met alle hemelse en aardse schepselen daarin begrepen. Vgl. Gen. 2:1."
+    }
+   ],
+   "references": [
+    {
+     "marker": "a",
+     "book": "job",
+     "chapter": 38,
+     "verse": 4,
+     "verseEnd": null,
+     "reference": "Job 38:4"
+    },
+    {
+     "marker": "a",
+     "book": "psalmen",
+     "chapter": 33,
+     "verse": 6,
+     "verseEnd": null,
+     "reference": "Psalmen 33:6"
+    },
+    {
+     "marker": "a",
+     "book": "psalmen",
+     "chapter": 89,
+     "verse": 12,
+     "verseEnd": null,
+     "reference": "Psalmen 89:12"
+    },
+    {
+     "marker": "a",
+     "book": "psalmen",
+     "chapter": 136,
+     "verse": 5,
+     "verseEnd": null,
+     "reference": "Psalmen 136:5"
+    },
+    {
+     "marker": "a",
+     "book": "handelingen",
+     "chapter": 14,
+     "verse": 15,
+     "verseEnd": null,
+     "reference": "Handelingen 14:15"
+    },
+    {
+     "marker": "a",
+     "book": "handelingen",
+     "chapter": 17,
+     "verse": 24,
+     "verseEnd": null,
+     "reference": "Handelingen 17:24"
+    },
+    {
+     "marker": "a",
+     "book": "hebreeen",
+     "chapter": 11,
+     "verse": 3,
+     "verseEnd": null,
+     "reference": "Hebreeën 11:3"
+    }
+   ]
+  },
+  {
+   "verse": 2,
+   "text": "De aarde nu was woest en leeg, en duisternis was op de afgrond; en de Geest van God zweefde op de wateren.",
+   "html": "De <sup class=\"note-marker\" data-note=\"4\">4</sup>aarde nu was <sup class=\"note-marker\" data-note=\"5\">5</sup>woest en leeg, en duisternis was <sup class=\"note-marker\" data-note=\"6\">6</sup>op de afgrond; en de <sup class=\"note-marker\" data-note=\"7\">7</sup>Geest van God <sup class=\"note-marker\" data-note=\"8\">8</sup>zweefde <sup class=\"note-marker\" data-note=\"9\">9</sup>op de wateren.",
+   "notes": [
+    {
+     "marker": "4",
+     "kind": "explanatory",
+     "text": "Versta hier door dit woord de aarde die nu is, maar dan zoals ze in het begin op de eerste dag geschapen was, en niet zoals ze door het verdere scheppingswerk geworden is."
+    },
+    {
+     "marker": "5",
+     "kind": "explanatory",
+     "text": "Hebr. tohu vavohu (תֹּהוּ וָבֹהוּ), woestheid of vormeloosheid, en leegheid of zinloosheid. Dit wordt van de aarde gezegd omdat zij was zonder enige gedaante, orde, onderscheid, sieraad, gebruik en bewoners, die er later in geschapen zijn. Met deze Hebreeuwse woorden wordt elders in de Heilige Schrift de uiterste verwoesting, vormeloosheid, zinloosheid, nietigheid of leegheid uitgedrukt. Zie Deut. 32:10, 1 Sam. 12:21, Job 12:24, Ps. 107:40, Jes. 34:11, 44:9, Jer. 4:23."
+    },
+    {
+     "marker": "6",
+     "kind": "explanatory",
+     "text": "op de afgrond: Hebr. al-penei tehom (עַל־פְּנֵי תְהוֹם), op het aangezicht van de afgrond. Dat is: op het diepe en ondoorgrondelijke water, dat de aarde bedekte als een kleed en boven de bergen stond. Ps. 104:6. Zie 2 Petr. 3:5."
+    },
+    {
+     "marker": "7",
+     "kind": "explanatory",
+     "text": "Geest van God: Versta hier door het woord Geest de Heilige Geest; niet de wind, die nog niet geschapen was."
+    },
+    {
+     "marker": "8",
+     "kind": "explanatory",
+     "text": "Of: bewoog zich. Dat wil zeggen: om het eerste bestaan en de gestalte van de aarde en wateren, zoals die toen waren, te onderhouden, opdat zulke voortreffelijke schepselen door de kracht van de Geest daaruit voortgebracht zouden worden. Het lijkt een vergelijking, ontleend aan vogels die de eieren uitbroeden om de jongen eruit te laten komen, en daarna met hun vleugels erover zweven om ze te koesteren en groot te brengen. Zie Deut. 32:11."
+    },
+    {
+     "marker": "9",
+     "kind": "explanatory",
+     "text": "op de wateren: Hebr. op het aangezicht van de wateren. Dat is: op het oppervlak van de wateren die de aarde bedekten."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 3,
+   "text": "En God zei: Daar zij licht! en daar werd licht.",
+   "html": "En God <sup class=\"note-marker\" data-note=\"10\">10</sup>zei: <span class=\"god-speaks\"><i>Daar zij <sup class=\"note-marker\" data-note=\"11\">11</sup>licht!</i></span> en daar werd licht.",
+   "notes": [
+    {
+     "marker": "10",
+     "kind": "explanatory",
+     "text": "Gods spreken is zijn wil, zijn bevel en zijn daad. Ps. 33:9, 148:5. Die Hij heeft uitgevoerd door zijn wezenlijk Woord, dat van eeuwigheid af God was en bij God was. Joh. 1:1-2, Ps. 33:6."
+    },
+    {
+     "marker": "11",
+     "kind": "explanatory",
+     "text": "Een helder, stralend, luchtig wezen dat de duistere massa verlichtte en door zijn omloop dag en nacht maakte."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 4,
+   "text": "En God zag het licht, dat het goed was; en God maakte scheiding tussen het licht en tussen de duisternis.",
+   "html": "En God <sup class=\"note-marker\" data-note=\"12\">12</sup>zag het licht, dat het <sup class=\"note-marker\" data-note=\"13\">13</sup>goed was; en God <sup class=\"note-marker\" data-note=\"14\">14</sup>maakte scheiding tussen het licht en tussen de duisternis.",
+   "notes": [
+    {
+     "marker": "12",
+     "kind": "explanatory",
+     "text": "zag het: Hier wordt op menselijke wijze over God gesproken. De betekenis is dat God zijn schepsel als goed beschouwde."
+    },
+    {
+     "marker": "13",
+     "kind": "explanatory",
+     "text": "goed was: Goed wordt hier datgene genoemd wat God aangenaam, op zichzelf mooi en lieflijk, en voor de schepselen, vooral de mensen, nuttig en dienstig is."
+    },
+    {
+     "marker": "14",
+     "kind": "explanatory",
+     "text": "maakte scheiding: Namelijk zo, dat het licht de duisternis en de duisternis het licht opvolgden, om nacht en dag te maken."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 5,
+   "text": "En God noemde het licht dag, en de duisternis noemde Hij nacht. Toen was het avond geweest, en het was morgen geweest, de eerste dag.",
+   "html": "En God noemde het licht dag, en de duisternis noemde Hij nacht. Toen was <sup class=\"note-marker\" data-note=\"15\">15</sup>het avond geweest, en het was morgen geweest, de <sup class=\"note-marker\" data-note=\"16\">16</sup>eerste dag.",
+   "notes": [
+    {
+     "marker": "15",
+     "kind": "explanatory",
+     "text": "Dat is: nacht en dag samen vormden één natuurlijke dag, die bij de Hebreeën begon met de avond (zoals de duisternis voorafging) en eindigde met de volgende avond, en 24 uur omvatte."
+    },
+    {
+     "marker": "16",
+     "kind": "explanatory",
+     "text": "eerste dag: Hebr. één dag. Maar het is zeer gebruikelijk bij de Hebreeën om 'één' in plaats van 'eerste' te zetten, zoals in Gen. 8:5, Num. 29:1, Matt. 28:1, 1 Kor. 16:2."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 6,
+   "text": "En God zei: Daar zij een uitspansel in het midden van de wateren; en dat make scheiding tussen wateren en wateren!",
+   "html": "<sup class=\"note-marker\" data-note=\"b\">b</sup>En God zei: <span class=\"god-speaks\"><i>Daar zij een <sup class=\"note-marker\" data-note=\"17\">17</sup>uitspansel in het midden van de wateren; en <sup class=\"note-marker\" data-note=\"18\">18</sup>dat make scheiding tussen <sup class=\"note-marker\" data-note=\"19\">19</sup>wateren en wateren!</i></span>",
+   "notes": [
+    {
+     "marker": "b",
+     "kind": "crossref",
+     "text": "Ps. 33:6, 104:2, 136:5, Spr. 8:28, Jes. 42:5, Jer. 10:12, 51:15."
+    },
+    {
+     "marker": "17",
+     "kind": "explanatory",
+     "text": "Ook: uitbreidsel. Hebr. raqia (רָקִיעַ), van raqa (רָקַע), uitspannen of uitrekken. Hiermee wordt de hele ruimte tussen de onderste en bovenste wateren bedoeld."
+    },
+    {
+     "marker": "18",
+     "kind": "explanatory",
+     "text": "dat make: Hebr. dat het scheiding makend zij."
+    },
+    {
+     "marker": "19",
+     "kind": "explanatory",
+     "text": "wateren en wateren: Die in het volgende vers verklaard worden."
+    }
+   ],
+   "references": [
+    {
+     "marker": "b",
+     "book": "psalmen",
+     "chapter": 33,
+     "verse": 6,
+     "verseEnd": null,
+     "reference": "Psalmen 33:6"
+    },
+    {
+     "marker": "b",
+     "book": "psalmen",
+     "chapter": 104,
+     "verse": 2,
+     "verseEnd": null,
+     "reference": "Psalmen 104:2"
+    },
+    {
+     "marker": "b",
+     "book": "psalmen",
+     "chapter": 136,
+     "verse": 5,
+     "verseEnd": null,
+     "reference": "Psalmen 136:5"
+    },
+    {
+     "marker": "b",
+     "book": "spreuken",
+     "chapter": 8,
+     "verse": 28,
+     "verseEnd": null,
+     "reference": "Spreuken 8:28"
+    },
+    {
+     "marker": "b",
+     "book": "jesaja",
+     "chapter": 42,
+     "verse": 5,
+     "verseEnd": null,
+     "reference": "Jesaja 42:5"
+    },
+    {
+     "marker": "b",
+     "book": "jeremia",
+     "chapter": 10,
+     "verse": 12,
+     "verseEnd": null,
+     "reference": "Jeremia 10:12"
+    },
+    {
+     "marker": "b",
+     "book": "jeremia",
+     "chapter": 51,
+     "verse": 15,
+     "verseEnd": null,
+     "reference": "Jeremia 51:15"
+    }
+   ]
+  },
+  {
+   "verse": 7,
+   "text": "En God maakte dat uitspansel, en maakte scheiding tussen de wateren, die onder het uitspansel zijn, en tussen de wateren, die boven het uitspansel zijn. En het was zo.",
+   "html": "En God maakte dat uitspansel, en maakte scheiding tussen de wateren, <sup class=\"note-marker\" data-note=\"20\">20</sup>die <sup class=\"note-marker\" data-note=\"c\">c</sup>onder het uitspansel zijn, en tussen de <sup class=\"note-marker\" data-note=\"21\">21</sup>wateren, die <sup class=\"note-marker\" data-note=\"d\">d</sup>boven het uitspansel zijn. En het was zo.",
+   "notes": [
+    {
+     "marker": "20",
+     "kind": "explanatory",
+     "text": "die onder het uitspansel: Namelijk op en in de aarde. Hebr. die van onder, enz. Zo ook vers 9."
+    },
+    {
+     "marker": "c",
+     "kind": "crossref",
+     "text": "Ps. 33:7, 136:6, Spr. 8:24."
+    },
+    {
+     "marker": "21",
+     "kind": "explanatory",
+     "text": "wateren, die boven: Hebr. de wateren die van boven, enz. Dat is, de wolken, die boven het onderste deel van dit uitspansel drijven, of eventuele andere wateren die na de scheiding hun plaats boven hebben ingenomen."
+    },
+    {
+     "marker": "d",
+     "kind": "crossref",
+     "text": "Ps. 148:4."
+    }
+   ],
+   "references": [
+    {
+     "marker": "c",
+     "book": "psalmen",
+     "chapter": 33,
+     "verse": 7,
+     "verseEnd": null,
+     "reference": "Psalmen 33:7"
+    },
+    {
+     "marker": "c",
+     "book": "psalmen",
+     "chapter": 136,
+     "verse": 6,
+     "verseEnd": null,
+     "reference": "Psalmen 136:6"
+    },
+    {
+     "marker": "c",
+     "book": "spreuken",
+     "chapter": 8,
+     "verse": 24,
+     "verseEnd": null,
+     "reference": "Spreuken 8:24"
+    },
+    {
+     "marker": "d",
+     "book": "psalmen",
+     "chapter": 148,
+     "verse": 4,
+     "verseEnd": null,
+     "reference": "Psalmen 148:4"
+    }
+   ]
+  },
+  {
+   "verse": 8,
+   "text": "En God noemde het uitspansel hemel. Toen was het avond geweest, en het was morgen geweest, de tweede dag.",
+   "html": "En God noemde het uitspansel hemel. Toen was het avond geweest, en het was morgen geweest, de tweede dag.",
+   "notes": [],
+   "references": []
+  },
+  {
+   "verse": 9,
+   "text": "En God zei: Dat de wateren van onder de hemel in één plaats verzameld worden, en dat het droge gezien worde! En het was zo.",
+   "html": "En God zei:<sup class=\"note-marker\" data-note=\"e\">e</sup> <span class=\"god-speaks\"><i>Dat de wateren van onder de hemel in één plaats verzameld worden, <sup class=\"note-marker\" data-note=\"22\">22</sup>en dat het droge gezien worde!</i></span> En het was zo.",
+   "notes": [
+    {
+     "marker": "e",
+     "kind": "crossref",
+     "text": "Job 38:8, 26:10, Ps. 24:2, 33:7, 136:6."
+    },
+    {
+     "marker": "22",
+     "kind": "explanatory",
+     "text": "en dat het: Hieruit blijkt dat de hele aardbodem eerder met water bedekt was, zelfs de bergen, zoals hierboven bij vers 2 is aangetekend."
+    }
+   ],
+   "references": [
+    {
+     "marker": "e",
+     "book": "job",
+     "chapter": 38,
+     "verse": 8,
+     "verseEnd": null,
+     "reference": "Job 38:8"
+    },
+    {
+     "marker": "e",
+     "book": "job",
+     "chapter": 26,
+     "verse": 10,
+     "verseEnd": null,
+     "reference": "Job 26:10"
+    },
+    {
+     "marker": "e",
+     "book": "psalmen",
+     "chapter": 24,
+     "verse": 2,
+     "verseEnd": null,
+     "reference": "Psalmen 24:2"
+    },
+    {
+     "marker": "e",
+     "book": "psalmen",
+     "chapter": 33,
+     "verse": 7,
+     "verseEnd": null,
+     "reference": "Psalmen 33:7"
+    },
+    {
+     "marker": "e",
+     "book": "psalmen",
+     "chapter": 136,
+     "verse": 6,
+     "verseEnd": null,
+     "reference": "Psalmen 136:6"
+    }
+   ]
+  },
+  {
+   "verse": 10,
+   "text": "En God noemde het droge aarde, en de verzameling van de wateren noemde Hij zeeën; en God zag, dat het goed was.",
+   "html": "En God noemde het droge aarde, en de verzameling van de wateren noemde Hij <sup class=\"note-marker\" data-note=\"23\">23</sup>zeeën; en God zag, dat het goed was.",
+   "notes": [
+    {
+     "marker": "23",
+     "kind": "explanatory",
+     "text": "Er staat niet 'zee' maar 'zeeën', omdat met dit woord bij de Hebreeën niet alleen de Grote Zee bedoeld wordt (Pred. 1:7), maar ook andere zeeën, poelen, meren en alle verzamelingen van wateren. Zie Gen. 14:3, Ex. 14:23, Num. 34:11, Matt. 4:18, Joh. 21:1 en elders."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 11,
+   "text": "En God zei: Dat de aarde uitschiete grasscheutjes, gewas, dat zaad zaait, vruchtbaar geboomte, dat vrucht draagt naar zijn aard, waarvan het zaad daarin is op de aarde! En het was zo.",
+   "html": "En God zei: <span class=\"god-speaks\"><i>Dat de aarde uitschiete grasscheutjes, <sup class=\"note-marker\" data-note=\"24\">24</sup>gewas, dat zaad zaait, <sup class=\"note-marker\" data-note=\"25\">25</sup>vruchtbaar geboomte, dat vrucht draagt naar zijn aard, waarvan het zaad daarin is op de aarde!</i></span> En het was zo.",
+   "notes": [
+    {
+     "marker": "24",
+     "kind": "explanatory",
+     "text": "Dat is: dat zaad voortbrengt, draagt, geeft en uitwerpt. Zo ook in vers 12 en 29."
+    },
+    {
+     "marker": "25",
+     "kind": "explanatory",
+     "text": "Hebr. ets peri (עֵץ פְּרִי), geboomte van de vrucht."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 12,
+   "text": "En de aarde bracht voort grasscheutjes, gewas, dat zaad zaait naar zijn aard, en vruchtdragend geboomte, waarvan het zaad daarin was, naar zijn aard. En God zag, dat het goed was.",
+   "html": "En de aarde bracht voort grasscheutjes, gewas, dat zaad zaait naar zijn aard, en vruchtdragend geboomte, waarvan het zaad daarin was, naar zijn aard. En God zag, dat het goed was.",
+   "notes": [],
+   "references": []
+  },
+  {
+   "verse": 13,
+   "text": "Toen was het avond geweest, en het was morgen geweest, de derde dag.",
+   "html": "Toen was het avond geweest, en het was morgen geweest, de derde dag.",
+   "notes": [],
+   "references": []
+  },
+  {
+   "verse": 14,
+   "text": "En God zei: Dat er lichten zijn in het uitspansel van de hemel, om scheiding te maken tussen de dag en tussen de nacht; en dat zij zijn tot tekenen en tot vastgestelde tijden, en tot dagen en jaren!",
+   "html": "En God zei:<sup class=\"note-marker\" data-note=\"f\">f</sup> <span class=\"god-speaks\"><i>Dat <sup class=\"note-marker\" data-note=\"26\">26</sup>er lichten zijn in het uitspansel van de hemel, om scheiding te maken tussen de dag en tussen de nacht; en <sup class=\"note-marker\" data-note=\"27\">27</sup>dat zij zijn tot tekenen en tot vastgestelde tijden, en tot dagen en jaren!</i></span>",
+   "notes": [
+    {
+     "marker": "f",
+     "kind": "crossref",
+     "text": "Ps. 136:7."
+    },
+    {
+     "marker": "26",
+     "kind": "explanatory",
+     "text": "Zie Ps. 74:16."
+    },
+    {
+     "marker": "27",
+     "kind": "explanatory",
+     "text": "dat zij zijn: Dat is: om te dienen voor het aangeven van de verschillende seizoenen, zoals lente, zomer, herfst en winter; de verlenging, verkorting en gelijkheid van de dagen; eclipsen, enzovoort. En ook om bepaalde dagen, weken, maanden en jaren waar te nemen en te onderhouden, zowel in kerkelijke als in politieke en burgerlijke aangelegenheden die dit leven betreffen."
+    }
+   ],
+   "references": [
+    {
+     "marker": "f",
+     "book": "psalmen",
+     "chapter": 136,
+     "verse": 7,
+     "verseEnd": null,
+     "reference": "Psalmen 136:7"
+    }
+   ]
+  },
+  {
+   "verse": 15,
+   "text": "En dat zij zijn tot lichten in het uitspansel van de hemel, om licht te geven op de aarde! En het was zo.",
+   "html": "<sup class=\"note-marker\" data-note=\"g\">g</sup><span class=\"god-speaks\"><i>En dat zij zijn tot lichten in het uitspansel van de hemel, om licht te geven op de aarde! En het was zo.</i></span>",
+   "notes": [
+    {
+     "marker": "g",
+     "kind": "crossref",
+     "text": "Deut. 4:19, Jer. 31:35."
+    }
+   ],
+   "references": [
+    {
+     "marker": "g",
+     "book": "deuteronomium",
+     "chapter": 4,
+     "verse": 19,
+     "verseEnd": null,
+     "reference": "Deuteronomium 4:19"
+    },
+    {
+     "marker": "g",
+     "book": "jeremia",
+     "chapter": 31,
+     "verse": 35,
+     "verseEnd": null,
+     "reference": "Jeremia 31:35"
+    }
+   ]
+  },
+  {
+   "verse": 16,
+   "text": "God dan maakte die twee grote lichten; dat grote licht tot heerschappij van de dag, en dat kleine licht tot heerschappij van de nacht; ook de sterren.",
+   "html": "God dan maakte <sup class=\"note-marker\" data-note=\"28\">28</sup>die twee grote lichten; dat grote licht tot heerschappij van de dag, en dat <sup class=\"note-marker\" data-note=\"29\">29</sup>kleine licht tot heerschappij van de nacht; ook de sterren.",
+   "notes": [
+    {
+     "marker": "28",
+     "kind": "explanatory",
+     "text": "die twee: Namelijk de zon en de maan, die groot worden genoemd met het oog op hun uiterlijke verschijning zoals die ons in de ogen valt, en hun bijzondere werking."
+    },
+    {
+     "marker": "29",
+     "kind": "explanatory",
+     "text": "kleine licht: Namelijk in vergelijking met de zon."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 17,
+   "text": "En God plaatste ze in het uitspansel van de hemel, om licht te geven op de aarde.",
+   "html": "En God <sup class=\"note-marker\" data-note=\"30\">30</sup>plaatste ze in het uitspansel van de hemel, om licht te geven op de aarde.",
+   "notes": [
+    {
+     "marker": "30",
+     "kind": "explanatory",
+     "text": "plaatste ze: Hebr. gaf ze."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 18,
+   "text": "En om te heersen op de dag, en in de nacht, en om scheiding te maken tussen het licht en tussen de duisternis. En God zag, dat het goed was.",
+   "html": "En om te heersen op de dag, en in de nacht, en om scheiding te maken tussen het licht en tussen de duisternis. En God zag, dat het goed was.",
+   "notes": [],
+   "references": []
+  },
+  {
+   "verse": 19,
+   "text": "Toen was het avond geweest, en het was morgen geweest, de vierde dag.",
+   "html": "Toen was het avond geweest, en het was morgen geweest, de vierde dag.",
+   "notes": [],
+   "references": []
+  },
+  {
+   "verse": 20,
+   "text": "En God zei: Dat de wateren overvloedig voortbrengen een gewemel van levende zielen; en het gevogelte vliege boven de aarde, in het uitspansel van de hemel!",
+   "html": "En God zei: <span class=\"god-speaks\"><i>Dat de wateren overvloedig voortbrengen <sup class=\"note-marker\" data-note=\"31\">31</sup>een gewemel van levende <sup class=\"note-marker\" data-note=\"32\">32</sup>zielen; en het gevogelte vliege boven de <sup class=\"note-marker\" data-note=\"33\">33</sup>aarde, in het uitspansel van de hemel!</i></span>",
+   "notes": [
+    {
+     "marker": "31",
+     "kind": "explanatory",
+     "text": "een gewemel: Het Hebreeuwse woord is hier genomen voor zulke dieren die zich in de zee en andere wateren door zwemmen bewegen; hoewel het ook gebruikt wordt van de vliegende dieren in de lucht, Lev. 11:20, en van de kruipende op de aarde, ook Lev. 11:44."
+    },
+    {
+     "marker": "32",
+     "kind": "explanatory",
+     "text": "Hebr. nefesh (נֶפֶשׁ), ziel. Hieronder worden verstaan de dieren die leven en voelen, en zich daardoor voortbewegen."
+    },
+    {
+     "marker": "33",
+     "kind": "explanatory",
+     "text": "in het uitspansel: Hebr. al-penei (עַל־פְּנֵי), in (of naar) het aangezicht van het, enz."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 21,
+   "text": "En God schiep de grote walvissen, en alle levende wemelende ziel, die de wateren overvloedig voortbrachten, naar haar aard; en alle gevleugeld gevogelte naar zijn aard. En God zag, dat het goed was.",
+   "html": "En God <sup class=\"note-marker\" data-note=\"34\">34</sup>schiep de grote walvissen, en alle levende <sup class=\"note-marker\" data-note=\"35\">35</sup>wemelende ziel, die de wateren overvloedig voortbrachten, naar haar aard; en alle <sup class=\"note-marker\" data-note=\"36\">36</sup>gevleugeld gevogelte naar zijn aard. En God zag, dat het goed was.",
+   "notes": [
+    {
+     "marker": "34",
+     "kind": "explanatory",
+     "text": "Zie de aantekening bij vers 1."
+    },
+    {
+     "marker": "35",
+     "kind": "explanatory",
+     "text": "wemelende ziel: Het Hebreeuwse woord betekent niet alleen zwemmende dieren, zoals hier en in Lev. 11:46, Ps. 69:35, maar ook wat op de aarde kruipt of met het verheffen van de poten erop gaat en treedt, zoals in vers 24, 25, 26, 28, 30, hfdst. 6:20, 7:8 en Ps. 104:20."
+    },
+    {
+     "marker": "36",
+     "kind": "explanatory",
+     "text": "Hebr. kol-of kanaf (כָּל־עוֹף כָּנָף), alle vogels van de vleugel. Zo ook Ps. 78:27."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 22,
+   "text": "En God zegende ze, en zei: Wees vruchtbaar, en vermenigvuldig, en vervul de wateren in de zeeën; en het gevogelte vermenigvuldige op de aarde!",
+   "html": "En God <sup class=\"note-marker\" data-note=\"37\">37</sup>zegende ze, <sup class=\"note-marker\" data-note=\"h\">h</sup>en zei: <span class=\"god-speaks\"><i>Wees vruchtbaar, en vermenigvuldig, en vervul de wateren in de zeeën; en het gevogelte vermenigvuldige op de aarde!</i></span>",
+   "notes": [
+    {
+     "marker": "37",
+     "kind": "explanatory",
+     "text": "zegende ze: Dat is: God gaf ze de kracht om hun soort door voortplanting in stand te houden en talrijk te worden. Zie vers 28 en elders."
+    },
+    {
+     "marker": "h",
+     "kind": "crossref",
+     "text": "Gen. 8:17."
+    }
+   ],
+   "references": [
+    {
+     "marker": "h",
+     "book": "genesis",
+     "chapter": 8,
+     "verse": 17,
+     "verseEnd": null,
+     "reference": "Genesis 8:17"
+    }
+   ]
+  },
+  {
+   "verse": 23,
+   "text": "Toen was het avond geweest, en het was morgen geweest, de vijfde dag.",
+   "html": "Toen was het avond geweest, en het was morgen geweest, de vijfde dag.",
+   "notes": [],
+   "references": []
+  },
+  {
+   "verse": 24,
+   "text": "En God zei: De aarde brenge levende zielen voort, naar haar aard, vee, en kruipende, en wilde dieren van de aarde, naar hun aard! En het was zo.",
+   "html": "En God zei: <span class=\"god-speaks\"><i>De aarde brenge levende <sup class=\"note-marker\" data-note=\"38\">38</sup>zielen voort, naar haar aard, <sup class=\"note-marker\" data-note=\"39\">39</sup>vee, en <sup class=\"note-marker\" data-note=\"40\">40</sup>kruipende, en wilde dieren van de aarde, naar hun aard!</i></span> En het was zo.",
+   "notes": [
+    {
+     "marker": "38",
+     "kind": "explanatory",
+     "text": "Hebr. ziel (נֶ֫פֶשׁ). Zie boven, vers 20."
+    },
+    {
+     "marker": "39",
+     "kind": "explanatory",
+     "text": "Hebr. behemah (בְּהֵמָה). Het Hebreeuwse woord betekent hier alle tamme, viervoetige dieren die onder de mensen verkeren en hun tot dienst, voedsel en kleding strekken."
+    },
+    {
+     "marker": "40",
+     "kind": "explanatory",
+     "text": "Zie boven, bij vers 21."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 25,
+   "text": "En God maakte de wilde dieren van de aarde naar hun aard, en het vee naar zijn aard, en alle kruipende dieren van de aardbodem naar hun aard. En God zag, dat het goed was.",
+   "html": "En God maakte de wilde dieren van de aarde naar hun aard, en het vee naar zijn aard, en alle kruipende dieren van de aardbodem naar hun aard. En God zag, dat het goed was.",
+   "notes": [],
+   "references": []
+  },
+  {
+   "verse": 26,
+   "text": "En God zei: Laat Ons mensen maken, naar Ons beeld, naar Onze gelijkenis; en dat zij heerschappij hebben over de vissen van de zee, en over het gevogelte van de hemel, en over het vee, en over de hele aarde, en over alle kruipende dieren, die op de aarde kruipen.",
+   "html": "En God zei:<sup class=\"note-marker\" data-note=\"41\">41</sup> <span class=\"god-speaks\"><i>Laat Ons <sup class=\"note-marker\" data-note=\"42\">42</sup>mensen maken, <sup class=\"note-marker\" data-note=\"43\">43</sup>naar Ons <sup class=\"note-marker\" data-note=\"44\">44</sup>beeld, naar Onze gelijkenis; en dat zij heerschappij hebben over <sup class=\"note-marker\" data-note=\"45\">45</sup>de vissen van de zee, en over het gevogelte van de hemel, en over <sup class=\"note-marker\" data-note=\"46\">46</sup>het vee, en over de hele aarde, en over alle kruipende dieren, die op de aarde kruipen.</i></span>",
+   "notes": [
+    {
+     "marker": "41",
+     "kind": "explanatory",
+     "text": "God spreekt in het meervoud, zoals Hij ook direct daarna doet met 'naar ons beeld, naar onze gelijkenis'. God spreekt alsof Hij overlegt; dit is op menselijke wijze gezegd. Hiermee wordt de goddelijke drie-eenheid en de waardigheid van dit laatste schepsel, de mens, aangewezen."
+    },
+    {
+     "marker": "42",
+     "kind": "explanatory",
+     "text": "Dat is: man en vrouw, zoals blijkt uit het vervolg dat zij heerschappij hebben, en uit vers 27 en hfdst. 5:2."
+    },
+    {
+     "marker": "43",
+     "kind": "explanatory",
+     "text": "naar Ons: Hebr. betsalmenu (בְּצַלְמֵנוּ), in ons beeld."
+    },
+    {
+     "marker": "44",
+     "kind": "explanatory",
+     "text": "Deze twee woorden schijnen dezelfde betekenis te hebben, omdat in dit verband soms het ene in de plaats van beide gesteld wordt. Zie het volgende vers en hfdst. 5:1. Met beeld en gelijkenis wordt vooral verstaan: de ware kennis van God (Kol. 3:10), ware gerechtigheid en heiligheid (Ef. 4:24)."
+    },
+    {
+     "marker": "45",
+     "kind": "explanatory",
+     "text": "de vissen: Hebr. dag (דָּג), vis, dat is: vissen. Zo ook vers 28."
+    },
+    {
+     "marker": "46",
+     "kind": "explanatory",
+     "text": "het vee: Dit woord wordt hier ruimer genomen dan in vers 24, waar het onderscheiden wordt van de wilde dieren, die hier onder het Hebreeuwse woord 'behema' (בְּהֵמָה֙) begrepen zijn."
+    }
+   ],
+   "references": []
+  },
+  {
+   "verse": 27,
+   "text": "En God schiep de mens naar Zijn beeld; naar het beeld van God schiep Hij hem; man en vrouw schiep Hij hen.",
+   "html": "En God schiep de mens <sup class=\"note-marker\" data-note=\"i\">i</sup>naar Zijn beeld; naar het beeld <sup class=\"note-marker\" data-note=\"47\">47</sup>van God schiep Hij hem; <sup class=\"note-marker\" data-note=\"k\">k</sup>man en vrouw schiep Hij hen.",
+   "notes": [
+    {
+     "marker": "i",
+     "kind": "crossref",
+     "text": "Gen. 5:1, 9:6, 1 Kor. 11:7, Ef. 4:24, Kol. 3:10."
+    },
+    {
+     "marker": "47",
+     "kind": "explanatory",
+     "text": "van God: Dat is, niet naar het evenbeeld van de mens die geschapen werd (zoals de voorgaande woorden zouden kunnen worden opgevat), maar naar het beeld van God die hem geschapen heeft. Vergelijk hfdst. 5:1 en 9:6."
+    },
+    {
+     "marker": "k",
+     "kind": "crossref",
+     "text": "Matt. 19:4."
+    }
+   ],
+   "references": [
+    {
+     "marker": "i",
+     "book": "genesis",
+     "chapter": 5,
+     "verse": 1,
+     "verseEnd": null,
+     "reference": "Genesis 5:1"
+    },
+    {
+     "marker": "i",
+     "book": "genesis",
+     "chapter": 9,
+     "verse": 6,
+     "verseEnd": null,
+     "reference": "Genesis 9:6"
+    },
+    {
+     "marker": "i",
+     "book": "1korinthiers",
+     "chapter": 11,
+     "verse": 7,
+     "verseEnd": null,
+     "reference": "1 Korintiërs 11:7"
+    },
+    {
+     "marker": "i",
+     "book": "efeziers",
+     "chapter": 4,
+     "verse": 24,
+     "verseEnd": null,
+     "reference": "Efeziërs 4:24"
+    },
+    {
+     "marker": "i",
+     "book": "kolossenzen",
+     "chapter": 3,
+     "verse": 10,
+     "verseEnd": null,
+     "reference": "Kolossenzen 3:10"
+    },
+    {
+     "marker": "k",
+     "book": "mattheus",
+     "chapter": 19,
+     "verse": 4,
+     "verseEnd": null,
+     "reference": "Mattheüs 19:4"
+    }
+   ]
+  },
+  {
+   "verse": 28,
+   "text": "En God zegende hen, en God zei tot hen: Wees vruchtbaar, en vermenigvuldig, en vervul de aarde, en onderwerp haar, en heb heerschappij over de vissen van de zee, en over het gevogelte van de hemel, en over alle dieren, die op de aarde kruipen!",
+   "html": "En God <sup class=\"note-marker\" data-note=\"48\">48</sup>zegende hen, en God zei tot hen:<sup class=\"note-marker\" data-note=\"l\">l</sup> <span class=\"god-speaks\"><i>Wees vruchtbaar, en vermenigvuldig, en vervul de aarde, en onderwerp haar, en heb heerschappij over de vissen van de zee, en over het gevogelte van de hemel, en over alle dieren, die op de aarde <sup class=\"note-marker\" data-note=\"49\">49</sup>kruipen!</i></span>",
+   "notes": [
+    {
+     "marker": "48",
+     "kind": "explanatory",
+     "text": "Zie de aantekening bij vers 22, hoewel dit woord hier meer omvat volgens de tekst zelf."
+    },
+    {
+     "marker": "l",
+     "kind": "crossref",
+     "text": "Gen. 8:17, 9:1, 2, 7."
+    },
+    {
+     "marker": "49",
+     "kind": "explanatory",
+     "text": "Zie boven, bij vers 21."
+    }
+   ],
+   "references": [
+    {
+     "marker": "l",
+     "book": "genesis",
+     "chapter": 8,
+     "verse": 17,
+     "verseEnd": null,
+     "reference": "Genesis 8:17"
+    },
+    {
+     "marker": "l",
+     "book": "genesis",
+     "chapter": 9,
+     "verse": 1,
+     "verseEnd": null,
+     "reference": "Genesis 9:1"
+    },
+    {
+     "marker": "l",
+     "book": "genesis",
+     "chapter": 9,
+     "verse": 2,
+     "verseEnd": null,
+     "reference": "Genesis 9:2"
+    },
+    {
+     "marker": "l",
+     "book": "genesis",
+     "chapter": 9,
+     "verse": 7,
+     "verseEnd": null,
+     "reference": "Genesis 9:7"
+    }
+   ]
+  },
+  {
+   "verse": 29,
+   "text": "En God zei: Zie, Ik heb u al het zaadzaaiend gewas gegeven, dat op de hele aarde is, en alle geboomte, waarin zaadzaaiende boomvrucht is; het zij u tot voedsel!",
+   "html": "En God zei: <span class=\"god-speaks\"><i>Zie, <sup class=\"note-marker\" data-note=\"m\">m</sup>Ik heb u al het zaadzaaiend gewas gegeven, dat <sup class=\"note-marker\" data-note=\"50\">50</sup>op de hele aarde is, en alle geboomte, waarin zaadzaaiende boomvrucht is; het zij u tot voedsel!</i></span>",
+   "notes": [
+    {
+     "marker": "m",
+     "kind": "crossref",
+     "text": "Gen. 9:3, Ps. 104:14-15."
+    },
+    {
+     "marker": "50",
+     "kind": "explanatory",
+     "text": "op de: Hebr. op het aangezicht van de, enz."
+    }
+   ],
+   "references": [
+    {
+     "marker": "m",
+     "book": "genesis",
+     "chapter": 9,
+     "verse": 3,
+     "verseEnd": null,
+     "reference": "Genesis 9:3"
+    },
+    {
+     "marker": "m",
+     "book": "psalmen",
+     "chapter": 104,
+     "verse": 14,
+     "verseEnd": 15,
+     "reference": "Psalmen 104:14-15"
+    }
+   ]
+  },
+  {
+   "verse": 30,
+   "text": "Maar aan alle dieren van de aarde, en aan al het gevogelte van de hemel, en aan alle kruipende dieren op de aarde, waarin een levende ziel is, heb Ik al het groene gewas tot voedsel gegeven. En het was zo.",
+   "html": "<sup class=\"note-marker\" data-note=\"n\">n</sup><span class=\"god-speaks\"><i>Maar aan alle dieren van de aarde, en aan al het gevogelte van de hemel, en aan alle kruipende dieren op de aarde, waarin een levende ziel is, <sup class=\"note-marker\" data-note=\"51\">51</sup>heb Ik al het groene gewas tot voedsel <sup class=\"note-marker\" data-note=\"52\">52</sup>gegeven. En het was zo.</i></span>",
+   "notes": [
+    {
+     "marker": "n",
+     "kind": "crossref",
+     "text": "Ps. 104:14."
+    },
+    {
+     "marker": "51",
+     "kind": "explanatory",
+     "text": "al het groene: Hebr. kol-yereq esev (כָּל־יֶרֶק עֵשֶׂב), alle groente of groensel van het gewas."
+    },
+    {
+     "marker": "52",
+     "kind": "explanatory",
+     "text": "Dit woord is hier ingevoegd uit het voorgaande vers."
+    }
+   ],
+   "references": [
+    {
+     "marker": "n",
+     "book": "psalmen",
+     "chapter": 104,
+     "verse": 14,
+     "verseEnd": null,
+     "reference": "Psalmen 104:14"
+    }
+   ]
+  },
+  {
+   "verse": 31,
+   "text": "En God zag al wat Hij gemaakt had, en zie, het was zeer goed. Toen was het avond geweest, en het was morgen geweest, de zesde dag.",
+   "html": "En God zag al wat Hij gemaakt had, en <sup class=\"note-marker\" data-note=\"53\">53</sup>zie, <sup class=\"note-marker\" data-note=\"o\">o</sup>het was zeer goed. Toen was het avond geweest, en het was morgen geweest, de zesde dag.",
+   "notes": [
+    {
+     "marker": "53",
+     "kind": "explanatory",
+     "text": "zie, het was zeer goed: Deze woorden 'zie' en 'zeer' zijn door Mozes hier toegevoegd om des te beter de grootheid en voortreffelijkheid van dit werk uit te drukken, alsook het bijzondere welgevallen van God dat Hij heeft gehad in al zijn werk, en in het bijzonder in de schepping van de mens."
+    },
+    {
+     "marker": "o",
+     "kind": "crossref",
+     "text": "Deut. 32:4, Mark. 7:37."
+    }
+   ],
+   "references": [
+    {
+     "marker": "o",
+     "book": "deuteronomium",
+     "chapter": 32,
+     "verse": 4,
+     "verseEnd": null,
+     "reference": "Deuteronomium 32:4"
+    },
+    {
+     "marker": "o",
+     "book": "markus",
+     "chapter": 7,
+     "verse": 37,
+     "verseEnd": null,
+     "reference": "Markus 7:37"
+    }
+   ]
+  }
+ ],
+ "license": "CC0 1.0 (publiek domein)",
+ "source": "OpenVertaling, https://openvertaling.nl",
+ "version": "fixture"
+}
