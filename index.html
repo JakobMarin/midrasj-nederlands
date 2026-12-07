@@ -97,6 +97,26 @@
     .verse-text strong.has-midrash { cursor: pointer; color: var(--link); }
     .verse.midrash-flash { background: #fff6cc; transition: background 1.5s; }
     .midrash-credit { margin-top: 0.5rem; }
+    .bron-bar { margin: 0 0 1rem; }
+    .bron-toggle { display: inline-flex; border: 1px solid var(--link); border-radius: 6px; overflow: hidden; background: #fff; }
+    .bron-toggle button { margin: 0; border: 0; border-radius: 0; background: #fff; color: var(--link); padding: 0.35rem 0.95rem; min-height: 36px; font-size: 0.85rem; }
+    .bron-toggle button + button { border-left: 1px solid var(--link); }
+    .bron-toggle button[aria-pressed="true"] { background: var(--link); color: #fff; font-weight: 600; }
+    .source-label { margin: 0.7rem 0 0.35rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .source-label.source-rashi { color: #8a5a00; }
+    .source-label.source-midrasj { color: var(--accent); }
+    .rashi-block { border-left-color: transparent; }
+    .rashi-lemma { margin: 0 0 0.15rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; }
+    .rashi-lemma-he { font-family: "SBL Hebrew", "Ezra SIL", "Times New Roman", serif; font-size: 1.2rem; font-weight: 600; color: #8a5a00; unicode-bidi: isolate; }
+    .rashi-lemma-nl { font-size: 0.82rem; color: var(--muted); }
+    details.rashi-hebrew { margin: 0.1rem 0 0; font-size: 0.82rem; color: var(--muted); }
+    details.rashi-hebrew > summary { cursor: pointer; width: fit-content; padding: 0.2rem 0; }
+    details.rashi-hebrew > summary:hover { color: var(--link); }
+    details.rashi-hebrew > div { direction: rtl; text-align: right; font-family: "SBL Hebrew", "Ezra SIL", "Times New Roman", serif; font-size: 1.1rem; line-height: 1.9; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.7rem; }
+    @media (min-width: 801px) {
+      .bron-bar { position: sticky; top: 0; z-index: 20; background: var(--sidebar); padding: 0.55rem 0; margin: -0.55rem 0 0.6rem; }
+      .midrash-group, .midrash-block { scroll-margin-top: 3.6rem; }
+    }
     .midrash-group .midrash-verse { display: none; } /* het kopje noemt het vers al */
     .midrash-source { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
     .midrash-block strong { color: var(--accent); }
@@ -175,6 +195,13 @@
           <strong class="verse-bar-num"></strong><span id="verse-bar-text" class="verse-bar-text"></span>
         </button>
       </div>
+      <div class="bron-bar">
+        <div class="bron-toggle" id="bron-toggle" role="group" aria-label="Toon commentaar">
+          <button type="button" data-bron="midrasj" aria-pressed="true">Midrasj</button>
+          <button type="button" data-bron="rashi" aria-pressed="false">Rashi</button>
+          <button type="button" data-bron="beide" aria-pressed="false">Beide</button>
+        </div>
+      </div>
       <h3 id="midrash-title">Midrasj – Bereshit Rabbah 1</h3>
       <div id="midrash-content">Laden…</div>
       <button onclick="suggest()">Suggestie doen</button>
@@ -183,7 +210,11 @@
   </div>
 
   <script type="module">
-    import { renderVerse, renderMidrashSection, midrashCounts, parseHash, externalUrl, escapeHtml, hasParallel } from './js/bijbel.js';
+    import {
+      renderVerse, renderCommentarySection, midrashCounts, rashiCounts, verseLinkLabel, commentaryTitle,
+      normalizeBron, bronFromSearch, searchWithBron, BRON_KEY,
+      parseHash, externalUrl, escapeHtml, hasParallel,
+    } from './js/bijbel.js';
 
     const $ = (id) => document.getElementById(id);
     const DEFAULT = { book: 'genesis', chapter: 1 };
@@ -191,11 +222,20 @@
     let loadToken = 0;
     let passages = null;   // midrasj van dit hoofdstuk (null = nog niet geladen)
     let versesShown = false;
+    let rashiRows = [];    // Rashi-commentaar van dit hoofdstuk
+    let midrashError = null;
+
+    // Bron-keuze: ?bron= wint van localStorage; standaard Midrasj.
+    const storageGet = () => { try { return localStorage.getItem(BRON_KEY); } catch { return null; } };
+    const storageSet = (v) => { try { localStorage.setItem(BRON_KEY, v); } catch { /* privémodus */ } };
+    let bron = normalizeBron(bronFromSearch(location.search) ?? storageGet());
 
     async function loadChapter({ book, chapter, verse, verseEnd }) {
       const token = ++loadToken;
       const isGen1 = book === 'genesis' && chapter === 1;
       passages = null;
+      rashiRows = [];
+      midrashError = null;
       versesShown = false;
       midrashObserver?.disconnect();
       midrashObserver = null;
@@ -208,7 +248,7 @@
       $('ubs-note').hidden = true;
       $('chapter-summary').hidden = !isGen1;
       $('section-title').hidden = !isGen1;
-      $('midrash-title').textContent = isGen1 ? 'Midrasj – Bereshit Rabbah 1' : 'Midrasj';
+      updateTitle();
       const ext = externalUrl({ book, chapter });
       $('ext-link').innerHTML = `<a href="${escapeHtml(ext)}" target="_blank" rel="noopener">Dit hoofdstuk op openvertaling.nl ↗</a>`;
       loadMidrash(book, chapter);
@@ -244,26 +284,84 @@
       }
     }
 
+    async function fetchList(url) {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      return Array.isArray(data) ? data : [];
+    }
+
     async function loadMidrash(book, chapter) {
       const box = $('midrash-content');
       box.textContent = 'Laden…';
-      try {
-        const res = await fetch(`/api/midrash?book=${encodeURIComponent(book)}&chapter=${chapter}`);
-        const data = await res.json();
-        if (book !== current?.book || chapter !== current?.chapter) return;
-        passages = Array.isArray(data) ? data : [];
-        if (passages.length) {
-          box.innerHTML = renderMidrashSection(passages, { book, chapter });
-          updateClamps();
-          observeMidrash();
-        } else {
-          box.innerHTML = '<p>Nog geen Midrasj-passages in de database. Seed-data volgt.</p>';
-        }
-        decorateVerses();
-      } catch (err) {
-        box.innerHTML = `<p>Fout bij laden Midrasj: ${escapeHtml(err.message)}</p>`;
-      }
+      const q = `book=${encodeURIComponent(book)}&chapter=${chapter}`;
+      const [m, r] = await Promise.allSettled([fetchList(`/api/midrash?${q}`), fetchList(`/api/rashi?${q}`)]);
+      if (book !== current?.book || chapter !== current?.chapter) return;
+      passages = m.status === 'fulfilled' ? m.value : [];
+      midrashError = m.status === 'rejected' ? (m.reason?.message || 'onbekende fout') : null;
+      rashiRows = r.status === 'fulfilled' ? r.value : [];
+      renderCommentary({ jump: true });
     }
+
+    function updateTitle() {
+      $('midrash-title').textContent = commentaryTitle(bron, current?.book, current?.chapter);
+      syncToggleUi();
+    }
+
+    function syncToggleUi() {
+      document.querySelectorAll('#bron-toggle [data-bron]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bron === bron)));
+    }
+
+    /** Toont midrasj, Rashi of beide in de kolom, volgens `bron`. */
+    function renderCommentary({ jump = false } = {}) {
+      if (passages === null || !current) return;
+      const box = $('midrash-content');
+      const { book, chapter } = current;
+      const showM = bron !== 'rashi';
+      const showR = bron !== 'midrasj';
+      const hasM = passages.length > 0;
+      const hasR = rashiRows.length > 0;
+      updateTitle();
+      syncToggleUi();
+      let html = '';
+      if (showM && midrashError) html += `<p>Fout bij laden Midrasj: ${escapeHtml(midrashError)}</p>`;
+      if ((showM && hasM) || (showR && hasR)) {
+        html += renderCommentarySection({ passages, rashi: rashiRows, bron, refCtx: { book, chapter } });
+      }
+      if (showR && !hasR) {
+        const msg = bron === 'rashi'
+          ? 'Nog geen Rashi-commentaar bij dit hoofdstuk. Rashi is voorlopig alleen beschikbaar voor Genesis 1.'
+          : 'Voor dit hoofdstuk is nog geen Rashi-commentaar beschikbaar.';
+        html = `<p class="note">${msg}</p>` + html;
+      }
+      if (showM && !hasM && !midrashError) {
+        html = `<p class="note">Nog geen Midrasj-passages in de database. Seed-data volgt.</p>` + html;
+      }
+      box.innerHTML = html;
+      updateClamps();
+      decorateVerses();
+      observeMidrash({ jump });
+    }
+
+    function setBron(next, { persist = true } = {}) {
+      next = normalizeBron(next, bron);
+      if (next === bron) { syncToggleUi(); return; }
+      // Bleef de lezer midden in de kolom? Houd dan dezelfde versgroep in beeld.
+      const box = $('midrash-content');
+      const scrolledIn = box.getBoundingClientRect().top < 0;
+      const anchor = scrolledIn ? Number((lastSyncKey || '').split('-')[0]) : 0;
+      bron = next;
+      if (persist) {
+        storageSet(bron);
+        history.replaceState(history.state, '', location.pathname + searchWithBron(location.search, bron) + location.hash);
+      }
+      renderCommentary({ jump: false });
+      if (anchor) $(`mg-${anchor}`)?.scrollIntoView({ block: 'start' });
+    }
+    $('bron-toggle').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-bron]');
+      if (b) setBron(b.dataset.bron);
+    });
 
     function route() {
       const target = parseHash(location.hash, DEFAULT);
@@ -299,20 +397,27 @@
     // Bij elk vers met midrasj: een knop "Midrasj (n)"; ook het versnummer is klikbaar.
     function decorateVerses() {
       if (!versesShown || !passages) return;
-      const counts = midrashCounts(passages);
+      document.querySelectorAll('#verses .midrash-link').forEach((b) => b.remove());
+      document.querySelectorAll('#verses .verse-text > strong.has-midrash').forEach((n) => { n.classList.remove('has-midrash'); n.removeAttribute('title'); });
+      const mc = bron !== 'rashi' ? midrashCounts(passages) : {};
+      const rc = bron !== 'midrasj' ? rashiCounts(rashiRows) : {};
       document.querySelectorAll('#verses .verse').forEach((el) => {
-        const n = counts[el.dataset.verse];
-        if (!n || el.querySelector('.midrash-link')) return;
+        const v = el.dataset.verse;
+        const m = mc[v] || 0;
+        const r = rc[v] || 0;
+        if (!m && !r) return;
+        const label = verseLinkLabel(bron, m, r);
+        const what = bron === 'midrasj' ? 'de midrasj' : bron === 'rashi' ? 'Rashi' : 'Rashi en midrasj';
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'midrash-link';
-        b.dataset.verse = el.dataset.verse;
-        b.textContent = `Midrasj (${n})`;
-        b.title = `Toon de midrasj bij vers ${el.dataset.verse}`;
-        b.setAttribute('aria-label', `Midrasj bij vers ${el.dataset.verse}: ${n} passage${n === 1 ? '' : 's'}, ga naar de midrasj`);
+        b.dataset.verse = v;
+        b.textContent = label;
+        b.title = `Toon ${what} bij vers ${v}`;
+        b.setAttribute('aria-label', `${label} bij vers ${v}, ga naar ${what}`);
         el.appendChild(b);
         const num = el.querySelector('.verse-text > strong');
-        if (num) { num.classList.add('has-midrash'); num.title = `Toon de midrasj bij vers ${el.dataset.verse}`; }
+        if (num) { num.classList.add('has-midrash'); num.title = `Toon ${what} bij vers ${v}`; }
       });
     }
 
@@ -456,7 +561,7 @@
       });
     }
 
-    function observeMidrash() {
+    function observeMidrash({ jump = true } = {}) {
       midrashObserver?.disconnect();
       lastSyncKey = '';
       const root = $('midrash-content');
@@ -468,6 +573,7 @@
         threshold: [0, 0.1, 0.25, 0.5, 1],
       });
       targets.forEach((t) => midrashObserver.observe(t));
+      if (!jump) { onMidrashIntersect(); return; }
       if (current?.verse != null && jumpToMidrash(current.verse)) return;
       if (current?.verse != null) {
         showSyncedVerses(current.verse, current.verseEnd ?? current.verse, { force: true });

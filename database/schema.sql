@@ -37,3 +37,24 @@ alter table suggestions enable row level security;
 -- Publieke lees-toegang
 create policy "Public read passages" on midrash_passages for select using (true);
 create policy "Public insert suggestions" on suggestions for insert with check (true);
+
+-- Rashi-commentaar (Rosenbaum & Silbermann, 1929-1934, Public Domain, via Sefaria)
+create table if not exists rashi_comments (
+  id uuid primary key default uuid_generate_v4(),
+  sefaria_ref text unique not null,        -- bv. Rashi_on_Genesis.1.1.1
+  book text not null,
+  chapter integer not null,
+  verse integer not null,
+  comment_index integer not null,          -- volgorde binnen het vers
+  dibur_hamatchil text,                    -- Hebreeuws lemma (kopje)
+  dibur_hamatchil_nl text,                 -- Nederlandse weergave van het lemma
+  hebrew_text text,                        -- Hebreeuwse Rashi (Public Domain)
+  english_text text,                       -- Engelse bron (Rosenbaum & Silbermann, PD)
+  dutch_text text,                         -- Nederlandse vertaling (door ons)
+  status text default 'draft' check (status in ('draft', 'reviewed', 'published')),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists idx_rashi_book_chapter on rashi_comments(book, chapter, verse, comment_index);
+alter table rashi_comments enable row level security;
+create policy "Public read published rashi" on rashi_comments for select using (status = 'published');

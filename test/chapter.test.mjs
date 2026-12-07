@@ -165,3 +165,127 @@ test('renderMidrashSection: kopjes, uitklapknop, bronlink en CC-BY-regel', () =>
   const whole = renderMidrashSection([P('Bereshit_Rabbah.42.3', 3, 31)]);
   assert.match(whole, /id="mg-hoofdstuk"[^>]*>.*Hele hoofdstuk.*Vers 3–31/s);
 });
+
+// ---------- Rashi ----------
+import { makeHandler as makeRashiHandler } from '../api/rashi.js';
+import { BRONNEN, normalizeBron, bronFromSearch, searchWithBron, rashiLabel, rashiCounts, verseLinkLabel,
+  commentaryTitle, renderRashiComment, renderCommentarySection, RASHI_SOURCE_URL } from '../js/bijbel.js';
+
+const rashiSeed = JSON.parse(readFileSync(new URL('../data/rashi/genesis-1.json', import.meta.url)));
+const R = (verse, idx, extra = {}) => ({ sefaria_ref: `Rashi_on_Genesis.1.${verse}.${idx}`, book: 'genesis', chapter: 1, verse, comment_index: idx,
+  dibur_hamatchil: 'בראשית', dibur_hamatchil_nl: 'In het begin', hebrew_text: 'אמר רבי', dutch_text: 'Rabbi Jitschak zei …', ...extra });
+
+test('seed: 55 Rashi-commentaren op Genesis 1, volledig en gepubliceerd', () => {
+  assert.equal(rashiSeed.length, 55);
+  assert.equal(new Set(rashiSeed.map((r) => r.sefaria_ref)).size, 55);
+  for (const r of rashiSeed) {
+    assert.match(r.sefaria_ref, /^Rashi_on_Genesis\.1\.\d+\.\d+$/);
+    assert.equal(r.book, 'genesis');
+    assert.equal(r.chapter, 1);
+    assert.equal(r.status, 'published');
+    assert.ok(r.dutch_text && r.dutch_text.length > 10, `${r.sefaria_ref} dutch_text`);
+    assert.ok(r.hebrew_text && /[\u0590-\u05FF]/.test(r.hebrew_text), `${r.sefaria_ref} hebrew_text`);
+    assert.ok(r.english_text, `${r.sefaria_ref} english_text`);
+    assert.ok(r.dibur_hamatchil && /[\u0590-\u05FF]/.test(r.dibur_hamatchil), `${r.sefaria_ref} lemma`);
+    assert.ok(r.dibur_hamatchil_nl, `${r.sefaria_ref} lemma nl`);
+    assert.doesNotMatch(r.dutch_text, /<[a-z]/i, `${r.sefaria_ref} bevat HTML`);
+    const [, , , v, i] = /\.(\d+)\.(\d+)\.(\d+)$/.exec(r.sefaria_ref) ?? []; // eslint-disable-line no-unused-vars
+    const m = /\.1\.(\d+)\.(\d+)$/.exec(r.sefaria_ref);
+    assert.equal(r.verse, Number(m[1]));
+    assert.equal(r.comment_index, Number(m[2]));
+  }
+});
+
+test('bron-helpers: normaliseren, ?bron uitlezen en bewaren', () => {
+  assert.deepEqual(BRONNEN, ['midrasj', 'rashi', 'beide']);
+  assert.equal(normalizeBron('Rashi'), 'rashi');
+  assert.equal(normalizeBron('onzin'), 'midrasj');
+  assert.equal(normalizeBron(null, null), null);
+  assert.equal(bronFromSearch('?bron=beide'), 'beide');
+  assert.equal(bronFromSearch('?x=1&bron=RASHI'), 'rashi');
+  assert.equal(bronFromSearch('?bron=hack'), null);
+  assert.equal(bronFromSearch(''), null);
+  assert.equal(searchWithBron('', 'rashi'), '?bron=rashi');
+  assert.equal(searchWithBron('?x=1&bron=beide', 'midrasj'), '?x=1&bron=midrasj');
+  assert.equal(searchWithBron('?bron=rashi', 'xyz'), '?bron=midrasj');
+});
+
+test('rashiLabel, rashiCounts, verseLinkLabel, commentaryTitle', () => {
+  assert.equal(rashiLabel('Rashi_on_Genesis.1.26.1'), 'Rashi op Genesis 1:26:1');
+  assert.equal(sefariaUrl('Rashi_on_Genesis.1.26.1'), 'https://www.sefaria.org/Rashi_on_Genesis.1.26.1');
+  assert.deepEqual(rashiCounts([R(1, 1), R(1, 2), R(3, 1)]), { 1: 2, 3: 1 });
+  assert.equal(verseLinkLabel('midrasj', 3, 2), 'Midrasj (3)');
+  assert.equal(verseLinkLabel('rashi', 3, 2), 'Rashi (2)');
+  assert.equal(verseLinkLabel('beide', 3, 2), 'Rashi (2) · Midrasj (3)');
+  assert.equal(verseLinkLabel('beide', 3, 0), 'Midrasj (3)');
+  assert.equal(verseLinkLabel('rashi', 3, 0), '');
+  assert.equal(commentaryTitle('rashi'), 'Rashi – commentaar op Genesis 1');
+  assert.equal(commentaryTitle('beide'), 'Rashi en Midrasj');
+  assert.equal(commentaryTitle('midrasj'), 'Midrasj – Bereshit Rabbah 1');
+});
+
+test('renderRashiComment: lemma, 3-regel-tekst, uitklapknop, Hebreeuws, bronlink, escaping', () => {
+  const html = renderRashiComment(R(1, 1, { dutch_text: 'a <b>x</b> & b' }));
+  assert.match(html, /class="rashi-lemma-he" lang="he" dir="rtl">בראשית</);
+  assert.match(html, /class="rashi-lemma-nl">In het begin</);
+  assert.match(html, /class="midrash-text" id="r-Rashi_on_Genesis_1_1_1-t">a &lt;b&gt;x&lt;\/b&gt; &amp; b</);
+  assert.match(html, /class="midrash-toggle" aria-expanded="false" aria-controls="r-Rashi_on_Genesis_1_1_1-t"/);
+  assert.match(html, /<details class="rashi-hebrew"><summary>Hebreeuws<\/summary><div lang="he" dir="rtl">אמר רבי</);
+  assert.match(html, /Bron: <a class="ref" href="https:\/\/www\.sefaria\.org\/Rashi_on_Genesis\.1\.1\.1"[^>]*>Rashi op Genesis 1:1:1<\/a>/);
+  assert.match(html, /data-start="1" data-end="1"/);
+  assert.doesNotMatch(renderRashiComment(R(2, 1, { hebrew_text: null, dibur_hamatchil: null, dibur_hamatchil_nl: null, sefaria_ref: null })), /rashi-hebrew|rashi-lemma|Bron:/);
+  assert.match(renderRashiComment(R(2, 1, { dutch_text: '' })), /Nog geen vertaling/);
+});
+
+test('renderCommentarySection: midrasj / rashi / beide', () => {
+  const passages = [P('Bereshit_Rabbah.1.1', 1), P('Bereshit_Rabbah.3.8', 2, 5), P('Bereshit_Rabbah.42.3', 3, 31)];
+  const rashi = [R(1, 2), R(1, 1), R(4, 1)];
+  const ctx = { book: 'genesis', chapter: 1 };
+  const only = renderCommentarySection({ passages, rashi, bron: 'midrasj', refCtx: ctx });
+  assert.doesNotMatch(only, /rashi-block|source-label|Rashi/);
+  assert.match(only, /id="mg-1"/);
+  assert.equal(only, renderMidrashSection(passages, ctx));
+
+  const r = renderCommentarySection({ passages, rashi, bron: 'rashi', refCtx: ctx });
+  assert.doesNotMatch(r, /Bereshit_Rabbah|Midrash Rabbah|source-label/);
+  assert.equal((r.match(/class="midrash-block rashi-block"/g) || []).length, 3);
+  assert.ok(r.indexOf('id="mg-1"') < r.indexOf('id="mg-4"'));
+  assert.ok(r.indexOf('Rashi_on_Genesis.1.1.1"') < r.indexOf('Rashi_on_Genesis.1.1.2"'), 'gesorteerd op comment_index');
+  assert.doesNotMatch(r, /mg-2"/);
+  assert.match(r, /Rosenbaum en A\.M\. Silbermann[^<]*<\/a>, Public Domain, via <a [^>]*>Sefaria<\/a>/);
+  assert.ok(r.includes(RASHI_SOURCE_URL));
+  assert.doesNotMatch(r, /CC-BY/);
+
+  const b = renderCommentarySection({ passages, rashi, bron: 'beide', refCtx: ctx });
+  const g1 = b.slice(b.indexOf('id="mg-1"'), b.indexOf('id="mg-2"'));
+  assert.match(g1, /source-rashi">Rashi<\/h5>.*source-midrasj">Midrasj<\/h5>/s);
+  assert.match(g1, /midrash-count">\(3\)</);
+  assert.match(b, /id="mg-4"/);
+  assert.match(b, /id="mg-hoofdstuk"/);
+  assert.match(b, /Public Domain/);
+  assert.match(b, /\(CC-BY\)/);
+});
+
+test('api/rashi: filtert op boek, hoofdstuk en status; sorteert; valideert', async () => {
+  const calls = [];
+  const q = { select(c) { calls.push(['select', c]); return q; }, eq(k, v) { calls.push(['eq', k, v]); return q; },
+    order(c) { calls.push(['order', c]); return q; }, then(res) { res({ data: [R(1, 1)], error: null }); } };
+  const h = makeRashiHandler(async () => ({ from: (t) => { calls.push(['from', t]); return q; } }));
+  const res = mockRes();
+  await h({ query: { book: 'genesis', chapter: '1' } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.length, 1);
+  assert.deepEqual(calls.filter((c) => c[0] === 'eq'), [['eq', 'book', 'genesis'], ['eq', 'chapter', 1], ['eq', 'status', 'published']]);
+  assert.deepEqual(calls.filter((c) => c[0] === 'order'), [['order', 'verse'], ['order', 'comment_index']]);
+  assert.equal(calls.find((c) => c[0] === 'from')[1], 'rashi_comments');
+  assert.doesNotMatch(calls.find((c) => c[0] === 'select')[1], /english_text/);
+  assert.match(res.headers['Cache-Control'], /s-maxage/);
+
+  for (const query of [{ book: 'gen/../x', chapter: '1' }, { book: 'genesis', chapter: 'abc' }, { book: 'genesis', chapter: '0' }]) {
+    const r2 = mockRes(); await h({ query }, r2);
+    assert.equal(r2.statusCode, 400); assert.deepEqual(r2.body, { error: 'invalid_request' });
+  }
+  const bad = makeRashiHandler(async () => ({ from: () => ({ select: () => { throw new Error('boom'); } }) }));
+  const r3 = mockRes(); await bad({ query: {} }, r3);
+  assert.equal(r3.statusCode, 500); assert.deepEqual(r3.body, { error: 'boom' });
+});

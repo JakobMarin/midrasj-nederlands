@@ -42,3 +42,17 @@ Binnen een vers sorteren we numeriek op parasja en sectie uit `sefaria_ref`. Bij
 Op desktop (twee kolommen) blijft de bijbeltekst plakken (`position: sticky`) en volgt automatisch het
 midrasj-vers dat bovenaan in beeld is. Handmatig scrollen in de bijbelkolom pauzeert die sync een paar seconden.
 Op mobiel verschijnt bij de midrasj een vaste balk met het huidige vers (2 regels, tik om uit te klappen of naar het vers te springen).
+
+## Rashi-commentaar (Genesis 1)
+Naast de midrasj kan de commentaarkolom Rashi tonen. Boven de kolom staat een keuze **Midrasj / Rashi / Beide**
+(bewaard in `localStorage` onder `midrasj-bron`; `?bron=rashi|midrasj|beide` in de URL wint daarvan en laat de
+hash-routing zoals `#genesis/1/26` intact). Bij "Beide" staat per vers eerst *Rashi* en dan *Midrasj*, elk met een eigen label.
+
+- **Tabel** `rashi_comments` (zie `database/schema.sql`): `sefaria_ref` (uniek, bv. `Rashi_on_Genesis.1.26.1`), `book`, `chapter`, `verse`,
+  `comment_index`, `dibur_hamatchil` (Hebreeuwse lemma), `dibur_hamatchil_nl` (Nederlandse weergave van de lemma), `hebrew_text`, `english_text`,
+  `dutch_text`, `status`. RLS: anonieme lezers zien alleen `status = 'published'`.
+- **API** `/api/rashi?book=genesis&chapter=1` (zelfde patroon als `/api/midrash`, zonder `english_text`).
+- **Data**: `data/rashi/genesis-1.json` en `database/seed-rashi-genesis-1.sql` (55 commentaren). Hebreeuws en Engels komen uit
+  *Pentateuch with Rashi’s Commentary* van M. Rosenbaum en A.M. Silbermann (Londen, 1929–1934, Public Domain) via Sefaria;
+  de Nederlandse tekst is een eigen vertaling daarvan en kan nog door een kenner worden nagelezen.
+- Bij Rashi geldt dezelfde 3-regel-weergave, "Meer lezen", sticky bijbelkolom en mobiele versbalk als bij de midrasj; het Hebreeuws is uitklapbaar.
