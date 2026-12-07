@@ -207,22 +207,144 @@ export function renderMidrashPassage(p, { showRange = false, ref: refCtx } = {})
     + `</div>`;
 }
 
-/** De hele midrasj-kolom: groepen per vers, "Hele hoofdstuk", en de CC-BY-regel. */
-export function renderMidrashSection(passages, refCtx = { book: 'genesis', chapter: 1 }) {
-  const { groups, whole } = groupPassages(passages);
-  const groupHtml = ({ id, heading, headingHref, passages: ps, showRange }) =>
+/* ---------- Bron-keuze: Midrasj / Rashi / Beide ---------- */
+
+export const BRON_KEY = 'midrasj-bron';
+export const BRONNEN = ['midrasj', 'rashi', 'beide'];
+
+/** Geldige bron of `fallback` (standaard 'midrasj'). */
+export function normalizeBron(v, fallback = 'midrasj') {
+  const s = String(v ?? '').toLowerCase().trim();
+  return BRONNEN.includes(s) ? s : fallback;
+}
+
+/** Leest ?bron=… uit location.search; null als afwezig of ongeldig. */
+export function bronFromSearch(search) {
+  const m = /[?&]bron=([^&#]*)/.exec(search || '');
+  if (!m) return null;
+  let v = m[1];
+  try { v = decodeURIComponent(v); } catch { /* laat ruwe waarde staan */ }
+  return normalizeBron(v, null);
+}
+
+/** Zet ?bron=… in een query-string zonder andere parameters te verliezen. */
+export function searchWithBron(search, bron) {
+  const params = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+  params.set('bron', normalizeBron(bron));
+  const q = params.toString();
+  return q ? `?${q}` : '';
+}
+
+export const SEFARIA_RASHI_URL = 'https://www.sefaria.org/Rashi_on_Genesis';
+export const RASHI_SOURCE_URL = 'https://archive.org/details/pentateuch-with-rashis-commentary-london-1929-1934-images';
+
+/** "Rashi_on_Genesis.1.2.3" → "Rashi op Genesis 1:2:3" */
+export function rashiLabel(ref) {
+  const m = /^Rashi_on_([A-Za-z_]+)\.(\d+)\.(\d+)\.(\d+)$/.exec(String(ref ?? ''));
+  if (!m) return sefariaLabel(ref);
+  return `Rashi op ${m[1].replace(/_/g, ' ')} ${m[2]}:${m[3]}:${m[4]}`;
+}
+
+function rashiRows(rows) {
+  return [...(rows || [])].sort((a, b) => Number(a?.verse) - Number(b?.verse) || Number(a?.comment_index) - Number(b?.comment_index));
+}
+
+/** Aantal Rashi-commentaren per vers. → { [vers]: n } */
+export function rashiCounts(rows) {
+  const counts = {};
+  for (const r of rows || []) {
+    const v = Number(r?.verse);
+    if (Number.isFinite(v)) counts[v] = (counts[v] || 0) + 1;
+  }
+  return counts;
+}
+
+/** Tekst van de knop bij een vers: "Midrasj (3)", "Rashi (2)" of "Rashi (2) · Midrasj (3)". */
+export function verseLinkLabel(bron, midrashN = 0, rashiN = 0) {
+  const parts = [];
+  if (bron !== 'midrasj' && rashiN) parts.push(`Rashi (${rashiN})`);
+  if (bron !== 'rashi' && midrashN) parts.push(`Midrasj (${midrashN})`);
+  return parts.join(' · ');
+}
+
+export function commentaryTitle(bron, book = 'genesis', chapter = 1) {
+  const gen1 = book === 'genesis' && Number(chapter) === 1;
+  if (bron === 'rashi') return gen1 ? 'Rashi – commentaar op Genesis 1' : 'Rashi';
+  if (bron === 'beide') return 'Rashi en Midrasj';
+  return gen1 ? 'Midrasj – Bereshit Rabbah 1' : 'Midrasj';
+}
+
+/** Hebreeuwse lemma + Nederlandse weergave, gevolgd door de vertaling (3 regels, uitklapbaar) en de bron. */
+export function renderRashiComment(c) {
+  const verse = Number(c?.verse);
+  const idBase = `r-${String(c?.sefaria_ref ?? `${verse}-${c?.comment_index ?? 0}`)}`.replace(/[^A-Za-z0-9_-]/g, '_');
+  const text = c?.dutch_text || 'Nog geen vertaling';
+  const he = c?.dibur_hamatchil ? `<span class="rashi-lemma-he" lang="he" dir="rtl">${escapeHtml(c.dibur_hamatchil)}</span>` : '';
+  const nl = c?.dibur_hamatchil_nl ? `<span class="rashi-lemma-nl">${escapeHtml(c.dibur_hamatchil_nl)}</span>` : '';
+  const source = isSefariaRef(c?.sefaria_ref)
+    ? `<div class="midrash-source">Bron: <a class="ref" href="${escapeHtml(sefariaUrl(c.sefaria_ref))}" target="_blank" rel="noopener">${escapeHtml(rashiLabel(c.sefaria_ref))}</a></div>`
+    : '';
+  const hebrew = c?.hebrew_text
+    ? `<details class="rashi-hebrew"><summary>Hebreeuws</summary><div lang="he" dir="rtl">${escapeHtml(c.hebrew_text)}</div></details>`
+    : '';
+  return `<div class="midrash-block rashi-block" id="${escapeHtml(idBase)}" data-start="${verse}" data-end="${verse}" data-source="rashi">`
+    + (he || nl ? `<div class="rashi-lemma">${he}${nl}</div>` : '')
+    + `<div class="midrash-text" id="${escapeHtml(idBase)}-t">${escapeHtml(text)}</div>`
+    + `<button type="button" class="midrash-toggle" aria-expanded="false" aria-controls="${escapeHtml(idBase)}-t">Meer lezen</button>`
+    + hebrew
+    + source
+    + `</div>`;
+}
+
+/**
+ * De hele commentaar-kolom voor de gekozen bron.
+ * Per vers één groep (`mg-<vers>`); bij 'beide' staat Rashi (uitleg bij het vers) boven de Midrasj,
+ * elk met een eigen label. "Hele hoofdstuk" (midrasj-passages ≥10 verzen) staat onderaan.
+ */
+export function renderCommentarySection({ passages = [], rashi = [], bron = 'midrasj', refCtx = { book: 'genesis', chapter: 1 } } = {}) {
+  const b = normalizeBron(bron);
+  const showM = b !== 'rashi';
+  const showR = b !== 'midrasj';
+  const { groups, whole } = showM ? groupPassages(passages) : { groups: [], whole: [] };
+  const rows = showR ? rashiRows(rashi) : [];
+  const midByVerse = new Map(groups.map((g) => [g.verse, g.passages]));
+  const rashiByVerse = new Map();
+  for (const r of rows) {
+    const v = Number(r.verse);
+    if (!rashiByVerse.has(v)) rashiByVerse.set(v, []);
+    rashiByVerse.get(v).push(r);
+  }
+  const verses = [...new Set([...midByVerse.keys(), ...rashiByVerse.keys()])].sort((x, y) => x - y);
+  const label = (cls, text) => (b === 'beide' ? `<h5 class="source-label ${cls}">${text}</h5>` : '');
+  const head = (id, heading, href, n) =>
     `<section class="midrash-group" id="${escapeHtml(id)}" aria-label="${escapeHtml(heading)}">`
-    + `<h4 class="midrash-heading">${headingHref ? `<a href="${escapeHtml(headingHref)}" title="Ga naar ${escapeHtml(heading.toLowerCase())}">${escapeHtml(heading)}</a>` : escapeHtml(heading)}`
-    + ` <span class="midrash-count">(${ps.length})</span></h4>`
-    + ps.map((p) => renderMidrashPassage(p, { showRange, ref: refCtx })).join('')
-    + `</section>`;
-  const html = groups.map((g) => groupHtml({
-    id: `mg-${g.verse}`,
-    heading: `Vers ${g.verse}`,
-    headingHref: refHash({ ...refCtx, verse: g.verse }),
-    passages: g.passages,
-    showRange: true,
-  })).join('')
-    + (whole.length ? groupHtml({ id: 'mg-hoofdstuk', heading: 'Hele hoofdstuk', passages: whole, showRange: true }) : '');
-  return html + `<p class="note midrash-credit">Vertaling gebaseerd op <a class="ref" href="${SEFARIA_RABBAH_URL}" target="_blank" rel="noopener">The Sefaria Midrash Rabbah</a> (CC-BY)</p>`;
+    + `<h4 class="midrash-heading">${href ? `<a href="${escapeHtml(href)}" title="Ga naar ${escapeHtml(heading.toLowerCase())}">${escapeHtml(heading)}</a>` : escapeHtml(heading)}`
+    + ` <span class="midrash-count">(${n})</span></h4>`;
+  let html = '';
+  for (const v of verses) {
+    const rs = rashiByVerse.get(v) || [];
+    const ms = midByVerse.get(v) || [];
+    html += head(`mg-${v}`, `Vers ${v}`, refHash({ ...refCtx, verse: v }), rs.length + ms.length)
+      + (rs.length ? label('source-rashi', 'Rashi') + rs.map(renderRashiComment).join('') : '')
+      + (ms.length ? label('source-midrasj', 'Midrasj') + ms.map((p) => renderMidrashPassage(p, { showRange: true, ref: refCtx })).join('') : '')
+      + `</section>`;
+  }
+  if (whole.length) {
+    html += head('mg-hoofdstuk', 'Hele hoofdstuk', null, whole.length)
+      + label('source-midrasj', 'Midrasj')
+      + whole.map((p) => renderMidrashPassage(p, { showRange: true, ref: refCtx })).join('')
+      + `</section>`;
+  }
+  if (showR && rows.length) {
+    html += `<p class="note midrash-credit rashi-credit">Rashi: vertaling gebaseerd op <a class="ref" href="${RASHI_SOURCE_URL}" target="_blank" rel="noopener">Pentateuch with Rashi’s Commentary van M. Rosenbaum en A.M. Silbermann (Londen, 1929–1934)</a>, Public Domain, via <a class="ref" href="${SEFARIA_RASHI_URL}" target="_blank" rel="noopener">Sefaria</a>.</p>`;
+  }
+  if (showM && passages.length) {
+    html += `<p class="note midrash-credit">Vertaling gebaseerd op <a class="ref" href="${SEFARIA_RABBAH_URL}" target="_blank" rel="noopener">The Sefaria Midrash Rabbah</a> (CC-BY)</p>`;
+  }
+  return html;
+}
+
+/** Alleen midrasj (bestaand gedrag). */
+export function renderMidrashSection(passages, refCtx = { book: 'genesis', chapter: 1 }) {
+  return renderCommentarySection({ passages, bron: 'midrasj', refCtx });
 }
