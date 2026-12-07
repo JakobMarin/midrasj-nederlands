@@ -21,9 +21,28 @@
     header h1 { margin: 0.3rem 0; font-size: 1.8rem; }
     .links { font-size: 0.9rem; }
     .links a { color: var(--accent); margin-right: 1.2rem; text-decoration: none; }
-    .container { display: flex; max-width: 1200px; margin: 0 auto; min-height: calc(100vh - 80px); }
-    .bible { flex: 1.8; padding: 2rem 2.5rem; }
-    .midrash { flex: 1; background: var(--sidebar); padding: 2rem 1.8rem; border-left: 1px solid var(--border); }
+    .container { display: flex; max-width: 1200px; margin: 0 auto; min-height: calc(100vh - 80px); align-items: flex-start; }
+    .bible { flex: 1.8; padding: 2rem 2.5rem; min-width: 0; }
+    .midrash { flex: 1; background: var(--sidebar); padding: 2rem 1.8rem 70vh; border-left: 1px solid var(--border); min-width: 0; }
+    @media (min-width: 801px) {
+      .bible {
+        position: sticky;
+        top: 0;
+        max-height: 100vh;
+        overflow-y: auto;
+        align-self: flex-start;
+        scroll-padding: 1rem 0;
+        overscroll-behavior: contain;
+      }
+      .bible:focus { outline: none; }
+      .bible:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+    }
+    .verse.sync { background: #f0f4fb; box-shadow: inset 3px 0 0 #c5d4ef; border-radius: 0 4px 4px 0; }
+    .verse.target { box-shadow: none; }
+    .verse-bar { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .verse.sync, .verse.target, details.notes li.flash, .midrash-block { transition: none; }
+    }
     .chapter-summary { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; font-style: italic; }
     h2 { font-size: 1.25rem; margin: 1.5rem 0 1rem; }
     .verse { margin: 0.8rem 0; font-size: 1.05rem; }
@@ -85,7 +104,42 @@
     button { background: var(--accent); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin-top: 0.5rem; }
     @media (max-width: 800px) {
       .container { flex-direction: column; }
-      .midrash { border-left: none; border-top: 1px solid var(--border); }
+      .midrash { border-left: none; border-top: 1px solid var(--border); padding-top: 0; }
+      .verse-bar {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        margin: 0 -1.8rem 0.8rem;
+        padding: 0.55rem 1rem;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      }
+      .verse-bar[hidden] { display: none; }
+      .verse-bar-btn {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: none;
+        color: inherit;
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+        min-height: 0;
+      }
+      .verse-bar-num { color: var(--link); font-weight: 700; margin-right: 0.4rem; }
+      .verse-bar-text {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        min-height: 3.2em; /* vaste hoogte, voorkomt verspringen van de leeslijn */
+      }
+      .verse-bar.expanded .verse-bar-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+      .midrash-group, .midrash-block { scroll-margin-top: 5.5rem; }
     }
   </style>
 </head>
@@ -101,7 +155,7 @@
   </header>
 
   <div class="container">
-    <main class="bible">
+    <main class="bible" tabindex="0">
       <p class="chapter-summary" id="chapter-summary">God schept de hemel en de aarde. Op de eerste dag het licht, op de tweede dag het uitspansel, op de derde dag het droge land en de planten, op de vierde dag zon, maan en sterren, op de vijfde dag de dieren in water en lucht, op de zesde dag de landdieren en de mens.</p>
       <h2 id="section-title">De schepping van hemel en aarde</h2>
       <div class="toolbar" id="toolbar" hidden>
@@ -116,6 +170,11 @@
     </main>
 
     <aside class="midrash">
+      <div id="verse-bar" class="verse-bar" hidden>
+        <button type="button" id="verse-bar-btn" class="verse-bar-btn" aria-expanded="false" aria-controls="verse-bar-text">
+          <strong class="verse-bar-num"></strong><span id="verse-bar-text" class="verse-bar-text"></span>
+        </button>
+      </div>
       <h3 id="midrash-title">Midrasj – Bereshit Rabbah 1</h3>
       <div id="midrash-content">Laden…</div>
       <button onclick="suggest()">Suggestie doen</button>
@@ -138,6 +197,12 @@
       const isGen1 = book === 'genesis' && chapter === 1;
       passages = null;
       versesShown = false;
+      midrashObserver?.disconnect();
+      midrashObserver = null;
+      lastSyncKey = '';
+      document.querySelectorAll('.verse.sync').forEach((e) => e.classList.remove('sync'));
+      const bar = $('verse-bar');
+      if (bar) { bar.hidden = true; bar.classList.remove('expanded'); }
       $('verses').textContent = 'Laden…';
       $('toolbar').hidden = true;
       $('ubs-note').hidden = true;
@@ -167,8 +232,8 @@
         $('toolbar').hidden = !document.querySelector('details.notes');
         $('toggle-notes').textContent = 'Alle kanttekeningen openen';
         $('ubs-note').hidden = !hasParallel(data.verses);
-        const target = verse != null ? $(`v${verse}`) : null;
-        if (target) target.scrollIntoView({ block: 'center' });
+        if (verse != null) scrollVerseInBible(verse, verseEnd, { force: true, block: 'center' });
+        else if (isDesktop()) document.querySelector('.bible').scrollTo({ top: 0 });
         else window.scrollTo(0, 0);
         versesShown = true;
         decorateVerses();
@@ -190,6 +255,7 @@
         if (passages.length) {
           box.innerHTML = renderMidrashSection(passages, { book, chapter });
           updateClamps();
+          observeMidrash();
         } else {
           box.innerHTML = '<p>Nog geen Midrasj-passages in de database. Seed-data volgt.</p>';
         }
@@ -208,7 +274,7 @@
         document.querySelectorAll('.verse.target').forEach((e) => e.classList.remove('target'));
         if (target.verse != null) {
           for (let n = target.verse; n <= (target.verseEnd ?? target.verse); n++) $(`v${n}`)?.classList.add('target');
-          $(`v${target.verse}`)?.scrollIntoView({ block: 'center' });
+          scrollVerseInBible(target.verse, target.verseEnd, { force: true, block: 'center' });
         }
         return;
       }
@@ -224,7 +290,7 @@
       const li = [...details.querySelectorAll('li[data-marker]')].find((e) => e.dataset.marker === marker.dataset.note);
       if (li) {
         li.classList.add('flash');
-        li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        li.scrollIntoView({ block: 'nearest', behavior: motion() });
         setTimeout(() => li.classList.remove('flash'), 1600);
       }
     }
@@ -254,13 +320,199 @@
     function jumpToMidrash(verse) {
       const blocks = [...document.querySelectorAll('#midrash-content .midrash-block')]
         .filter((b) => !b.closest('#mg-hoofdstuk') && verse >= Number(b.dataset.start) && verse <= Number(b.dataset.end));
-      if (!blocks.length) return;
+      if (!blocks.length) return false;
       document.querySelectorAll('#midrash-content .match').forEach((e) => e.classList.remove('match'));
       blocks.forEach((b) => { b.classList.add('match'); b.closest('.midrash-group')?.classList.add('match'); });
-      blocks[0].closest('.midrash-group').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      // Tijdens de soepele sprong de auto-sync pauzeren, anders volgt de bijbelkolom alle tussengroepen.
+      syncPausedUntil = Date.now() + (reduceMotion.matches ? 100 : 700);
+      blocks[0].closest('.midrash-group').scrollIntoView({ block: 'start', behavior: motion() });
       clearTimeout(matchTimer);
       matchTimer = setTimeout(() => document.querySelectorAll('#midrash-content .match').forEach((e) => e.classList.remove('match')), 5000);
+      const done = () => showSyncedVerses(Number(blocks[0].dataset.start), Number(blocks[0].dataset.end), { force: true });
+      if (reduceMotion.matches) done();
+      else setTimeout(done, 500);
+      return true;
     }
+
+
+    // ---- Bijbelkolom blijft in beeld en volgt de midrasj ----
+    const SYNC_PAUSE_MS = 3000;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = () => (reduceMotion.matches ? 'auto' : 'smooth');
+    const isDesktop = () => window.matchMedia('(min-width: 801px)').matches;
+
+    let midrashObserver = null;
+    let lastSyncKey = '';
+    let syncPausedUntil = 0;
+    let programmaticScroll = false;
+    let progTimer = 0;
+    let syncRaf = 0;
+    let resizeTimer = 0;
+
+    function versePlainText(n) {
+      const el = $(`v${n}`);
+      const src = el?.querySelector('.verse-text');
+      if (!src) return '';
+      const clone = src.cloneNode(true);
+      clone.querySelectorAll('sup').forEach((n) => n.remove());
+      clone.querySelector('strong')?.remove();
+      return clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    function updateVerseBar(start, end) {
+      const bar = $('verse-bar');
+      if (!bar) return;
+      const num = end && end !== start ? `${start}–${end}` : String(start);
+      const text = versePlainText(start);
+      if (!text) { bar.hidden = true; return; }
+      const same = bar.dataset.verse === String(start) && bar.querySelector('.verse-bar-num').textContent === num;
+      bar.querySelector('.verse-bar-num').textContent = num;
+      bar.querySelector('.verse-bar-text').textContent = text;
+      bar.dataset.verse = String(start);
+      bar.hidden = false;
+      if (!same) {
+        bar.classList.remove('expanded');
+        $('verse-bar-btn').setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function scrollVerseInBible(start, end, { force = false, block = 'nearest', page = false } = {}) {
+      const first = $(`v${start}`);
+      if (!first) return;
+      if (!isDesktop()) {
+        // Op mobiel de pagina alleen verschuiven als de gebruiker dat zelf vraagt (balk).
+        if (page) first.scrollIntoView({ block: block === 'nearest' ? 'start' : block, behavior: motion() });
+        return;
+      }
+      if (!force && Date.now() < syncPausedUntil) return;
+      const bible = document.querySelector('.bible');
+      const last = $(`v${end ?? start}`) || first;
+      const c = bible.getBoundingClientRect();
+      const f = first.getBoundingClientRect();
+      const l = last.getBoundingClientRect();
+      const pad = 12;
+      if (block === 'nearest' && f.top >= c.top + pad && l.bottom <= c.bottom - pad) return;
+      const rangeH = l.bottom - f.top;
+      let delta;
+      if (block === 'center' || rangeH < c.height * 0.75) {
+        delta = (f.top + l.bottom) / 2 - (c.top + c.height / 2);
+      } else {
+        delta = f.top - c.top - 16;
+      }
+      programmaticScroll = true;
+      bible.scrollTo({ top: bible.scrollTop + delta, behavior: motion() });
+      clearTimeout(progTimer);
+      progTimer = setTimeout(() => { programmaticScroll = false; }, reduceMotion.matches ? 50 : 600);
+    }
+
+    function highlightSync(start, end) {
+      document.querySelectorAll('.verse.sync').forEach((e) => e.classList.remove('sync'));
+      for (let n = start; n <= (end ?? start); n++) $(`v${n}`)?.classList.add('sync');
+    }
+
+    function showSyncedVerses(start, end, { force = false, scroll = true } = {}) {
+      const key = `${start}-${end ?? start}`;
+      if (!force && key === lastSyncKey) return;
+      lastSyncKey = key;
+      highlightSync(start, end);
+      updateVerseBar(start, end);
+      if (scroll) scrollVerseInBible(start, end, { force, block: force ? 'center' : 'nearest' });
+    }
+
+    /** Groep (en passage daarin) op de leeslijn. Hele hoofdstuk: niets (houd de laatste). */
+    function activeMidrashBlock() {
+      const bar = $('verse-bar');
+      const line = isDesktop() ? 72 : Math.round((bar && !bar.hidden ? bar.getBoundingClientRect().bottom : 0) + 8);
+      const regular = [...document.querySelectorAll('.midrash-group:not(#mg-hoofdstuk)')];
+      const whole = document.querySelector('#mg-hoofdstuk');
+      if (whole && regular.length) {
+        const last = regular[regular.length - 1];
+        if (whole.getBoundingClientRect().top <= line && last.getBoundingClientRect().bottom <= line) return null;
+      }
+      if (!regular.length) return null;
+      // Kleine marge: subpixels en afronding mogen de groep net onder de lijn niet missen.
+      const slack = 32;
+      let group = regular[0];
+      for (const g of regular) {
+        if (g.getBoundingClientRect().top <= line + slack) group = g;
+        else break;
+      }
+      const blocks = [...group.querySelectorAll('.midrash-block')];
+      let block = blocks[0] || null;
+      for (const b of blocks) {
+        if (b.getBoundingClientRect().top <= line) block = b;
+        else break;
+      }
+      return block;
+    }
+
+    function onMidrashIntersect() {
+      if (syncRaf) return;
+      syncRaf = requestAnimationFrame(() => {
+        syncRaf = 0;
+        const block = activeMidrashBlock();
+        if (!block) return;
+        showSyncedVerses(Number(block.dataset.start), Number(block.dataset.end));
+      });
+    }
+
+    function observeMidrash() {
+      midrashObserver?.disconnect();
+      lastSyncKey = '';
+      const root = $('midrash-content');
+      const targets = root.querySelectorAll('.midrash-group, .midrash-block');
+      if (!targets.length) return;
+      midrashObserver = new IntersectionObserver(onMidrashIntersect, {
+        root: null,
+        rootMargin: '0px 0px -45% 0px',
+        threshold: [0, 0.1, 0.25, 0.5, 1],
+      });
+      targets.forEach((t) => midrashObserver.observe(t));
+      if (current?.verse != null && jumpToMidrash(current.verse)) return;
+      if (current?.verse != null) {
+        showSyncedVerses(current.verse, current.verseEnd ?? current.verse, { force: true });
+        syncPausedUntil = Date.now() + 800;
+        return;
+      }
+      onMidrashIntersect();
+    }
+
+    let resumeTimer = 0;
+    function pauseAutoSync() {
+      syncPausedUntil = Date.now() + SYNC_PAUSE_MS;
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => { lastSyncKey = ''; onMidrashIntersect(); }, SYNC_PAUSE_MS + 30);
+    }
+    const bibleEl = document.querySelector('.bible');
+    // Alleen echte gebruikersinvoer pauzeert, niet onze eigen soepele scroll.
+    ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
+      bibleEl.addEventListener(ev, pauseAutoSync, { passive: true });
+    });
+    bibleEl.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) pauseAutoSync();
+    });
+
+    $('verse-bar-btn').addEventListener('click', () => {
+      const bar = $('verse-bar');
+      const start = Number(bar.dataset.verse);
+      if (!bar.classList.contains('expanded')) {
+        bar.classList.add('expanded');
+        $('verse-bar-btn').setAttribute('aria-expanded', 'true');
+        return;
+      }
+      if (start) scrollVerseInBible(start, start, { force: true, block: 'start', page: true });
+    });
+
+    window.addEventListener('scroll', onMidrashIntersect, { passive: true });
+    window.addEventListener('scrollend', onMidrashIntersect);
+
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        updateClamps();
+        onMidrashIntersect();
+      }, 150);
+    });
 
     // Standaard 3 regels; klik of knop klapt uit. Korte passages hebben geen knop nodig.
     function updateClamps() {
@@ -288,8 +540,6 @@
       if (e.target.closest('.midrash-text') && String(window.getSelection()).length) return; // tekst selecteren
       if (e.target.closest('.midrash-text') || e.target.closest('.midrash-toggle')) toggleBlock(block);
     });
-    let resizeTimer = 0;
-    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(updateClamps, 150); });
     document.fonts?.ready.then(updateClamps);
 
     $('verses').addEventListener('click', (e) => {

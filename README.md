@@ -38,3 +38,7 @@ De midrasj-kolom is gegroepeerd per vers (`Vers 5`; passages die meerdere verzen
 Binnen een vers sorteren we numeriek op parasja en sectie uit `sefaria_ref`. Bij elk vers staat een knop
 "Midrasj (n)" (ook het versnummer is klikbaar) die naar de passages scrolt en ze markeert. Elke passage toont
 3 regels en klapt open met klik of de knop "Meer lezen"/"Minder". Tests: `node --test test/chapter.test.mjs`.
+
+Op desktop (twee kolommen) blijft de bijbeltekst plakken (`position: sticky`) en volgt automatisch het
+midrasj-vers dat bovenaan in beeld is. Handmatig scrollen in de bijbelkolom pauzeert die sync een paar seconden.
+Op mobiel verschijnt bij de midrasj een vaste balk met het huidige vers (2 regels, tik om uit te klappen of naar het vers te springen).
