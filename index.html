@@ -52,6 +52,7 @@
     .error-box a, .note a { color: var(--link); }
     .midrash h3 { margin-top: 0; font-size: 1.1rem; }
     .midrash-block { margin-bottom: 1.6rem; font-size: 0.94rem; line-height: 1.55; }
+    .midrash-source { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
     .midrash-block strong { color: var(--accent); }
     .note { font-size: 0.82rem; color: var(--muted); margin-top: 1.5rem; }
     button { background: var(--accent); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; cursor: pointer; margin-top: 0.5rem; }
@@ -96,7 +97,7 @@
   </div>
 
   <script type="module">
-    import { renderVerse, parseHash, externalUrl, escapeHtml, hasParallel } from './js/bijbel.js';
+    import { renderVerse, renderMidrashPassage, parseHash, externalUrl, escapeHtml, hasParallel } from './js/bijbel.js';
 
     const $ = (id) => document.getElementById(id);
     const DEFAULT = { book: 'genesis', chapter: 1 };
@@ -153,9 +154,7 @@
         const passages = await res.json();
         if (book !== current?.book || chapter !== current?.chapter) return;
         if (Array.isArray(passages) && passages.length) {
-          box.innerHTML = passages.map(p =>
-            `<div class="midrash-block"><strong>${p.verse_start || '?'}</strong> ${p.dutch_text || 'Nog geen vertaling'}</div>`
-          ).join('');
+          box.innerHTML = passages.map(renderMidrashPassage).join('');
         } else {
           box.innerHTML = '<p>Nog geen Midrasj-passages in de database. Seed-data volgt.</p>';
         }
