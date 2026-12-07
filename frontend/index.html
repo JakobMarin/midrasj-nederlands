@@ -5,38 +5,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Genesis 1 – Openvertaling + Midrasj</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #fff; color: #111; }
-    .container { display: flex; max-width: 1200px; margin: 0 auto; }
-    .bible { flex: 2; padding: 2rem; }
-    .midrash { flex: 1; background: #f8f9fa; padding: 2rem; border-left: 1px solid #eee; }
-    h1 { margin-top: 0; }
-    .verse { margin: 1rem 0; line-height: 1.6; }
-    .midrash-block { margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.5; }
-    .midrash h2 { font-size: 1.1rem; margin-top: 0; }
-    .note { color: #666; font-size: 0.85rem; }
+    :root {
+      --text: #1a1a1a;
+      --muted: #666;
+      --bg: #ffffff;
+      --sidebar: #f7f7f7;
+      --border: #e5e5e5;
+      --accent: #2c5aa0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    header {
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: #fafafa;
+    }
+    header .breadcrumb { color: var(--muted); font-size: 0.85rem; }
+    header h1 { margin: 0.3rem 0; font-size: 1.8rem; }
+    .links { font-size: 0.9rem; }
+    .links a { color: var(--accent); margin-right: 1.2rem; text-decoration: none; }
+    .container {
+      display: flex;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: calc(100vh - 80px);
+    }
+    .bible {
+      flex: 1.8;
+      padding: 2rem 2.5rem;
+    }
+    .midrash {
+      flex: 1;
+      background: var(--sidebar);
+      padding: 2rem 1.8rem;
+      border-left: 1px solid var(--border);
+    }
+    .chapter-summary {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+    h2 { font-size: 1.25rem; margin: 1.5rem 0 1rem; }
+    .verse {
+      margin: 0.8rem 0;
+      font-size: 1.05rem;
+    }
+    .verse sup {
+      color: var(--accent);
+      font-size: 0.7em;
+      cursor: pointer;
+    }
+    .crossrefs {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0.2rem 0 0.8rem 1.2rem;
+    }
+    .midrash h3 {
+      margin-top: 0;
+      font-size: 1.1rem;
+    }
+    .midrash-block {
+      margin-bottom: 1.6rem;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+    .midrash-block strong {
+      color: var(--accent);
+    }
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+    }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    button:hover { opacity: 0.9; }
+    @media (max-width: 800px) {
+      .container { flex-direction: column; }
+      .midrash { border-left: none; border-top: 1px solid var(--border); }
+    }
   </style>
 </head>
 <body>
+  <header>
+    <div class="breadcrumb">Oude Testament · Openvertaling + Midrasj</div>
+    <h1>Genesis 1</h1>
+    <div class="links">
+      <a href="#">Inleiding op Genesis</a>
+      <a href="#">Revisie voorstellen</a>
+      <a href="#">Midrasj-suggesties</a>
+    </div>
+  </header>
+
   <div class="container">
-    <main class="bible">
-      <p class="note">Oude Testament · Openvertaling + Midrasj</p>
-      <h1>Genesis 1</h1>
+    <main class="bible" id="bible">
+      <p class="chapter-summary">God schept de hemel en de aarde. Op de eerste dag het licht, op de tweede dag het uitspansel, op de derde dag het droge land en de planten, op de vierde dag zon, maan en sterren, op de vijfde dag de dieren in water en lucht, op de zesde dag de landdieren en de mens.</p>
       <h2>De schepping van hemel en aarde</h2>
-      <div class="verse"><strong>1</strong> In het begin schiep God de hemel en de aarde.</div>
-      <div class="verse"><strong>2</strong> De aarde nu was woest en leeg, en duisternis was op de afgrond; en de Geest van God zweefde op de wateren.</div>
-      <div class="verse"><strong>3</strong> En God zeide: Er zij licht! En er was licht.</div>
-      <p class="note">Voorbeeldtekst (Openvertaling-stijl). Live-koppeling volgt later via de API.</p>
+
+      <!-- Verzen worden hier dynamisch geladen -->
+      <div id="verses">Laden…</div>
+      <p class="note">Tekst wordt opgehaald via de Openvertaling-API (zodra de sleutel is ingesteld).</p>
     </main>
-    <aside class="midrash">
-      <h2>Midrasj – Bereshit Rabbah 1</h2>
-      <div class="midrash-block">
-        <strong>1</strong> Rabbi Hosjaja de Grote begon zijn uitleg met deze woorden uit Spreuken (8:30): "Ik was bij Hem als een amon..." Zo keek God in de Tora en schiep Hij de wereld. Daarom zegt de Tora: "In het begin schiep God..." En "begin" betekent hier de Tora.
-      </div>
-      <div class="midrash-block">
-        <strong>2</strong> Rabbi Jehosjoea van Sichnin zei in naam van Rabbi Levi: "De kracht van Zijn werken heeft Hij aan Zijn volk verteld..." (Psalm 111:6). Waarom liet God zien wat er op de eerste dagen was geschapen? Zodat de volken niet zouden zeggen: "Jullie zijn een volk van dieven!"
-      </div>
-      <p class="note">Voorbeeldvertaling op leesniveau 16-18 jaar. Suggesties welkom.</p>
+
+    <aside class="midrash" id="midrash">
+      <h3>Midrasj – Bereshit Rabbah 1</h3>
+      <div id="midrash-content">Laden…</div>
+      <button onclick="suggest()">Suggestie doen</button>
+      <p class="note">Nederlandse vertaling op leesniveau 16-18 jaar. Bron: Sefaria (public domain).</p>
     </aside>
   </div>
+
+  <script>
+    // Voorbeeld-data (wordt later vervangen door echte API-calls)
+    const exampleVerses = [
+      { n: 1, text: "In het begin schiep God de hemel en de aarde.", refs: "Job 38:4 · Ps. 33:6 · Ps. 89:12 · Ps. 136:5" },
+      { n: 2, text: "De aarde nu was woest en leeg, en duisternis was op de afgrond; en de Geest van God zweefde op de wateren.", refs: "" },
+      { n: 3, text: "En God zeide: Er zij licht! En er was licht.", refs: "" }
+    ];
+
+    const exampleMidrash = [
+      {
+        n: 1,
+        text: "Rabbi Hosjaja de Grote begon zijn uitleg met deze woorden uit Spreuken (8:30): \"Ik was bij Hem als een amon, en ik was elke dag Zijn vreugde...\" Het woord amon kan verschillende dingen betekenen: een oppasser of verzorger, iets dat bedekt of verborgen is, of iets groots. Een andere uitleg: amon betekent \"vakman\". De Tora zegt: \"Ik was het gereedschap waarmee de Heilige, gezegend zij Hij, Zijn werk deed.\" Vergelijk het met een gewone koning die een paleis wil bouwen. Hij doet dat niet zomaar uit zijn hoofd, maar vraagt een vakman die tekeningen en aantekeningen heeft. Zo keek God in de Tora en schiep Hij de wereld. Daarom zegt de Tora: \"In het begin schiep God...\" En \"begin\" (resjiet) betekent hier de Tora (Spreuken 8:22)."
+      },
+      {
+        n: 2,
+        text: "Rabbi Jehosjoea van Sichnin zei in naam van Rabbi Levi: \"De kracht van Zijn werken heeft Hij aan Zijn volk verteld, om hun het erfdeel van de volken te geven\" (Psalm 111:6). Waarom liet God aan Israël zien wat er op de eerste dag was geschapen en wat op de tweede dag? Zodat de andere volken niet tegen Israël zouden zeggen: \"Jullie zijn een volk van dieven!\" Israël kan dan antwoorden: \"En jullie dan? Jullie land is ook van anderen afgenomen.\" De hele wereld behoort aan God. Toen Hij dat wilde, gaf Hij het aan jullie. En toen Hij dat wilde, nam Hij het weer en gaf Hij het aan ons."
+      }
+    ];
+
+    function renderVerses(verses) {
+      const container = document.getElementById('verses');
+      container.innerHTML = verses.map(v => `
+        <div class="verse">
+          <strong>${v.n}</strong> ${v.text}
+          ${v.refs ? `<div class="crossrefs">${v.refs}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderMidrash(passages) {
+      const container = document.getElementById('midrash-content');
+      container.innerHTML = passages.map(p => `
+        <div class="midrash-block">
+          <strong>${p.n}</strong> ${p.text}
+        </div>
+      `).join('');
+    }
+
+    function suggest() {
+      alert('Suggestieformulier komt hier (community-input).');
+    }
+
+    // Initiële render met voorbeelddata
+    renderVerses(exampleVerses);
+    renderMidrash(exampleMidrash);
+
+    // TODO: vervang door echte fetch naar Openvertaling-API zodra sleutel beschikbaar is
+    // async function loadFromAPI() {
+    //   const key = '...'; // uit .env of backend
+    //   const res = await fetch(`https://openvertaling.nl/api/endpoints/v1.php?req=chapter&book=genesis&chapter=1`, {
+    //     headers: { 'X-Api-Key': key }
+    //   });
+    //   const data = await res.json();
+    //   // map naar verses en render
+    // }
+  </script>
 </body>
 </html>
