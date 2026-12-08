@@ -16,11 +16,35 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
-    header { padding: 1rem 2rem; border-bottom: 1px solid var(--border); background: #fafafa; }
-    header .breadcrumb { color: var(--muted); font-size: 0.85rem; }
-    header h1 { margin: 0.3rem 0; font-size: 1.8rem; }
+    .site-header { padding: 1rem 2rem 1.1rem; border-bottom: 1px solid var(--border); background: #fafafa; }
+    .header-inner { max-width: 1200px; margin: 0 auto; }
+    .reader-nav { margin: 0 0 0.9rem; }
+    .nav-pill { display: inline-flex; align-items: stretch; background: #fff; border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.05); overflow: hidden; }
+    .nav-arrow { display: flex; align-items: center; justify-content: center; width: 2.9rem; min-height: 44px; color: var(--link); text-decoration: none; font-size: 1.5rem; line-height: 1; user-select: none; }
+    .nav-arrow:hover { background: #eef4ff; }
+    .nav-arrow[aria-disabled="true"] { color: #bbb; pointer-events: none; }
+    .book-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.4rem 0.9rem; min-height: 44px; background: #fff; color: var(--text); border: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 0; font-size: 1rem; font-weight: 600; }
+    .book-btn:hover { background: #f5f8ff; }
+    .book-btn svg { width: 1.15rem; height: 1.15rem; color: var(--link); flex: none; }
+    .book-btn .chev { color: var(--muted); font-size: 0.9rem; margin-left: 0.1rem; }
+    .breadcrumb { color: var(--link); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .site-header h1 { margin: 0.2rem 0 0.35rem; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; font-size: 2.3rem; font-weight: 700; line-height: 1.15; }
     .links { font-size: 0.9rem; }
     .links a { color: var(--accent); margin-right: 1.2rem; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+    .intro-panel { margin: 0 0 1.4rem; padding: 0.9rem 1.1rem; background: #f7f9fc; border-left: 3px solid #c5d4ef; border-radius: 0 6px 6px 0; font-size: 0.95rem; }
+    .intro-panel h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+    .intro-panel p { margin: 0; }
+    h3.pericope { margin: 1.7rem 0 0.2rem; color: var(--link); font-size: 1.08rem; font-weight: 700; line-height: 1.35; }
+    #verses > h3.pericope:first-child { margin-top: 0.4rem; }
+    .sum-n { font-style: normal; font-weight: 700; color: var(--link); margin-right: 0.15em; }
+    .acrostichon { color: var(--muted); font-weight: 600; font-style: normal; }
+    .pager { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; margin: 1.8rem 0 0.5rem; }
+    .pager a { display: inline-flex; flex-direction: column; min-width: 9rem; padding: 0.55rem 0.9rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--link); text-decoration: none; font-weight: 600; }
+    .pager a:hover { background: #eef4ff; }
+    .pager a small { color: var(--muted); font-weight: 400; font-size: 0.75rem; }
+    .pager .next { margin-left: auto; text-align: right; }
+    .error-box .btn-link { margin: 0 0.6rem 0 0; }
     .container { display: flex; max-width: 1200px; margin: 0 auto; min-height: calc(100vh - 80px); align-items: flex-start; }
     .bible { flex: 1.8; padding: 2rem 2.5rem; min-width: 0; }
     .midrash { flex: 1; background: var(--sidebar); padding: 2rem 1.8rem 70vh; border-left: 1px solid var(--border); min-width: 0; }
@@ -37,6 +61,11 @@
       .bible:focus { outline: none; }
       .bible:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
     }
+    body.solo .container { max-width: 56rem; }
+    body.solo .site-header { padding-left: 0; padding-right: 0; }
+    body.solo .header-inner { max-width: 56rem; padding: 0 2.5rem; }
+    body.solo .midrash { display: none; }
+    body.solo .bible { position: static; max-height: none; overflow: visible; flex: 1 1 auto; overscroll-behavior: auto; }
     .verse.sync { background: #f0f4fb; box-shadow: inset 3px 0 0 #c5d4ef; border-radius: 0 4px 4px 0; }
     .verse.target { box-shadow: none; }
     .verse-bar { display: none; }
@@ -161,29 +190,111 @@
       .verse-bar.expanded .verse-bar-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
       .midrash-group, .midrash-block { scroll-margin-top: 5.5rem; }
     }
+
+    /* ---------- Boekenkiezer ---------- */
+    body.modal-open { overflow: hidden; }
+    dialog.picker { width: min(46rem, 100vw); max-width: 100vw; height: min(52rem, 92vh); max-height: 100dvh; margin: auto; padding: 0; border: 0; border-radius: 14px; background: #fff; color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.28); overflow: hidden; }
+    dialog.picker[open] { display: flex; flex-direction: column; }
+    dialog.picker::backdrop { background: rgba(20, 28, 45, .5); }
+    .picker-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); flex: none; }
+    .picker-head .chip-label { display: inline-block; padding: 0.15rem 0.8rem; border-radius: 999px; background: #eef4ff; color: var(--link); font-weight: 700; font-size: 0.85rem; }
+    .picker-head .spacer { flex: 1; }
+    .picker-head button { margin: 0; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 999px; width: 40px; height: 40px; padding: 0; font-size: 1.1rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+    .picker-head button:hover { background: #f1f1f1; }
+    .picker-body { flex: 1; overflow-y: auto; padding: 1rem 1rem 2rem; overscroll-behavior: contain; }
+    .picker-search { display: block; width: 100%; margin: 0 0 0.9rem; padding: 0.7rem 0.9rem; font: inherit; font-size: 1rem; border: 1px solid #cfd6e4; border-radius: 10px; background: #fff; color: var(--text); }
+    .picker-search:focus { outline: 2px solid var(--link); outline-offset: 1px; border-color: var(--link); }
+    .continue { display: flex; flex-direction: column; gap: 0.1rem; margin: 0 0 0.9rem; padding: 0.7rem 1rem; border-radius: 10px; background: #fff5c2; border: 1px solid #ecd36a; color: #5c4600; text-decoration: none; }
+    .continue:hover { background: #ffef9f; }
+    .continue-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .continue-title { font-size: 1.1rem; font-weight: 700; font-family: Georgia, "Times New Roman", serif; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
+    .chip { margin: 0; padding: 0.35rem 0.95rem; min-height: 36px; border-radius: 999px; border: 1px solid #cfd6e4; background: #fff; color: var(--text); font-size: 0.88rem; }
+    .chip:hover { background: #f3f6fc; }
+    .chip[aria-pressed="true"] { background: var(--link); border-color: var(--link); color: #fff; font-weight: 600; }
+    .picker-testament { margin: 1.3rem 0 0.2rem; font-size: 1.25rem; font-family: Georgia, "Times New Roman", serif; }
+    .picker-section:first-child .picker-testament { margin-top: 0.2rem; }
+    .picker-groupname { margin: 0.9rem 0 0.5rem; color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .picker-empty { color: var(--muted); }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 0.55rem; }
+    .tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0.05rem; min-height: 4.4rem; margin: 0; padding: 0.55rem 0.65rem; text-align: left; background: var(--tb); color: var(--tc); border: 1px solid var(--tbd); border-radius: 10px; }
+    .tile:hover { filter: brightness(0.97); border-color: var(--tc); }
+    .tile[aria-current="true"] { outline: 2px solid var(--tc); outline-offset: 1px; }
+    .tile-afk { font-size: 1.05rem; font-weight: 800; line-height: 1.15; }
+    .tile-naam { font-size: 0.72rem; line-height: 1.2; color: var(--text); opacity: .8; overflow-wrap: anywhere; }
+    .tile-n { position: absolute; top: 0.35rem; right: 0.5rem; font-size: 0.72rem; font-weight: 600; opacity: .75; }
+    .goto { display: block; margin: 0 0 0.9rem; padding: 0.7rem 1rem; border-radius: 10px; background: var(--tb); border: 1px solid var(--tbd); color: var(--tc); text-decoration: none; }
+    .goto:hover { filter: brightness(0.97); }
+    .picker-head button[hidden] { display: none; }
+    .picker-book { margin: 0.2rem 0 1rem; padding: 0.7rem 1rem; border-radius: 10px; background: var(--tb); border: 1px solid var(--tbd); color: var(--tc); }
+    .picker-book-title { margin: 0; font-size: 1.5rem; font-family: Georgia, "Times New Roman", serif; }
+    .picker-book-sub { margin: 0; font-size: 0.85rem; opacity: .85; }
+    .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: 0.45rem; }
+    a.ch { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 8px; background: var(--tb); border: 1px solid var(--tbd); color: var(--tc); text-decoration: none; font-weight: 700; }
+    a.ch:hover { filter: brightness(0.96); border-color: var(--tc); }
+    a.ch[aria-current="page"] { background: var(--tc); color: #fff; }
+    .g-wet { --tc: #1d4ed8; --tb: #e9effd; --tbd: #c3d3f8; }
+    .g-geschiedenis { --tc: #0f766e; --tb: #e2f4f1; --tbd: #b4e0da; }
+    .g-poezie { --tc: #7e22ce; --tb: #f3eafc; --tbd: #dcc3f4; }
+    .g-grote-profeten { --tc: #b91c1c; --tb: #fcebeb; --tbd: #f1c4c4; }
+    .g-kleine-profeten { --tc: #b45309; --tb: #fdf0e1; --tbd: #f2d3a8; }
+    .g-apocriefen { --tc: #4b5f2a; --tb: #eef2e4; --tbd: #cfd9b6; }
+    .g-evangelien { --tc: #946200; --tb: #fdf4d9; --tbd: #efd98e; }
+    .g-nt-geschiedenis { --tc: #0e7490; --tb: #e0f3f8; --tbd: #aedbe8; }
+    .g-paulus { --tc: #4338ca; --tb: #ecebfc; --tbd: #c9c5f4; }
+    .g-algemene-brieven { --tc: #be185d; --tb: #fce9f2; --tbd: #f4bdd8; }
+    .g-profetie { --tc: #7c2d12; --tb: #f7e9e2; --tbd: #e5c2b2; }
+    @media (max-width: 800px) {
+      .site-header { padding: 0.8rem 1rem 0.9rem; }
+      body.solo .site-header { padding: 0.8rem 0 0.9rem; }
+      body.solo .header-inner { padding: 0 1rem; }
+      body.solo .bible { padding: 1.4rem 1rem 2rem; }
+      .site-header h1 { font-size: 1.9rem; }
+      dialog.picker { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+      .tiles { grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.45rem; }
+      .picker-search { font-size: 16px; } /* voorkomt inzoomen op iOS */
+      .pager a { min-width: 0; flex: 1 1 8rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) { dialog.picker[open] { animation: picker-in .14s ease-out; } @keyframes picker-in { from { opacity: 0; transform: translateY(8px); } } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="breadcrumb" id="breadcrumb">Oude Testament · Openvertaling + Midrasj</div>
-    <h1 id="title">Genesis 1</h1>
-    <div class="links">
-      <a href="#">Inleiding op Genesis</a>
-      <a href="#">Revisie voorstellen</a>
-      <a href="#">Midrasj-suggesties</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="reader-nav">
+        <div class="nav-pill" role="group" aria-label="Hoofdstuk kiezen">
+          <a id="nav-prev" class="nav-arrow" aria-label="Vorig hoofdstuk" title="Vorig hoofdstuk" aria-disabled="true">‹</a>
+          <button type="button" id="book-btn" class="book-btn" aria-haspopup="dialog" aria-controls="book-dialog" title="Kies een bijbelboek">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7"/></svg>
+            <span id="book-btn-label">Genesis 1</span><span class="chev" aria-hidden="true">⌄</span>
+          </button>
+          <a id="nav-next" class="nav-arrow" aria-label="Volgend hoofdstuk" title="Volgend hoofdstuk" aria-disabled="true">›</a>
+        </div>
+      </div>
+      <div class="breadcrumb" id="breadcrumb">Oude Testament · OpenVertaling</div>
+      <h1 id="title">Genesis 1</h1>
+      <div class="links">
+        <a href="#" id="intro-link" role="button" aria-expanded="false" aria-controls="intro-panel">Inleiding op Genesis</a>
+        <a href="#" data-todo>Revisie voorstellen</a>
+        <a href="#" data-todo id="midrash-suggest-link">Midrasj-suggesties</a>
+      </div>
     </div>
   </header>
 
   <div class="container">
     <main class="bible" tabindex="0">
-      <p class="chapter-summary" id="chapter-summary">God schept de hemel en de aarde. Op de eerste dag het licht, op de tweede dag het uitspansel, op de derde dag het droge land en de planten, op de vierde dag zon, maan en sterren, op de vijfde dag de dieren in water en lucht, op de zesde dag de landdieren en de mens.</p>
-      <h2 id="section-title">De schepping van hemel en aarde</h2>
+      <section class="intro-panel" id="intro-panel" hidden aria-labelledby="intro-title">
+        <h2 id="intro-title">Inleiding</h2>
+        <p id="intro-text"></p>
+      </section>
+      <p class="chapter-summary" id="chapter-summary" hidden></p>
       <div class="toolbar" id="toolbar" hidden>
         <button type="button" id="toggle-notes">Alle kanttekeningen openen</button>
         <span>Klik op een <sup class="note-marker">nummer of letter</sup> in de tekst om de kanttekening te openen.</span>
       </div>
       <div id="verses">Laden…</div>
-      <p class="note">Tekst en kanttekeningen via <a href="https://openvertaling.nl" target="_blank" rel="noopener">Openvertaling</a> (serverless function).
+      <nav class="pager" id="pager" aria-label="Vorig en volgend hoofdstuk" hidden></nav>
+      <p class="note">Tekst en kanttekeningen via <a href="https://openvertaling.nl" target="_blank" rel="noopener">OpenVertaling</a> (CC0).
         <span id="ext-link"></span>
         <span id="ubs-note" hidden>Parallelle plaatsen: UBS Parallel Passage Database, © 2023 United Bible Societies, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</span>
       </p>
@@ -209,12 +320,35 @@
     </aside>
   </div>
 
+  <dialog id="book-dialog" class="picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <button type="button" id="picker-back" class="picker-back" hidden aria-label="Terug naar alle boeken">‹</button>
+      <span class="chip-label" id="picker-title">Boek</span>
+      <span class="spacer"></span>
+      <button type="button" id="picker-close" aria-label="Sluiten">✕</button>
+    </div>
+    <div class="picker-body" id="picker-body">
+      <div id="picker-boeken">
+        <input type="search" id="picker-search" class="picker-search" placeholder="Typ een boek, bijv. Joh of Psalmen" aria-label="Zoek een bijbelboek" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <a id="picker-continue" class="continue" hidden><span class="continue-kicker">Verder lezen</span><span class="continue-title"></span></a>
+        <div class="chips" id="picker-chips" role="group" aria-label="Filter op deel van de Bijbel"></div>
+        <div id="picker-list"></div>
+      </div>
+      <div id="picker-hoofdstukken" hidden></div>
+    </div>
+  </dialog>
+
   <script type="module">
     import {
-      renderVerse, renderCommentarySection, midrashCounts, rashiCounts, verseLinkLabel, commentaryTitle,
+      renderChapterBody, renderSummary, renderCommentarySection, midrashCounts, rashiCounts, verseLinkLabel, commentaryTitle,
       normalizeBron, bronFromSearch, searchWithBron, BRON_KEY,
       parseHash, externalUrl, escapeHtml, hasParallel,
     } from './js/bijbel.js';
+    import {
+      getBoek, heeftHoofdstuk, aantalHoofdstukken, testamentLabel, heeftCommentaar, vorigHoofdstuk, volgendHoofdstuk, hoofdstukLabel,
+      zoekBoeken, parseVerwijzing, hashVoor, leesLaatst, bewaarLaatst,
+    } from './js/boeken.js';
+    import { renderFilterChips, renderBoekenLijst, renderHoofdstukkenGrid } from './js/boeken-ui.js';
 
     const $ = (id) => document.getElementById(id);
     const DEFAULT = { book: 'genesis', chapter: 1 };
@@ -230,9 +364,75 @@
     const storageSet = (v) => { try { localStorage.setItem(BRON_KEY, v); } catch { /* privémodus */ } };
     let bron = normalizeBron(bronFromSearch(location.search) ?? storageGet());
 
-    async function loadChapter({ book, chapter, verse, verseEnd }) {
-      const token = ++loadToken;
-      const isGen1 = book === 'genesis' && chapter === 1;
+    const HEADER_LABEL = (b) => `${testamentLabel(b.testament)} · OpenVertaling`;
+    let introToken = 0;
+
+    /** Kop, boekknop en vorige/volgende-pijlen: direct uit de boekenlijst, zonder te wachten op de API. */
+    function updateHeader(book, chapter) {
+      const b = getBoek(book);
+      const name = b ? b.naam : book;
+      $('title').textContent = `${name} ${chapter}`;
+      $('book-btn-label').textContent = `${name} ${chapter}`;
+      document.title = `${name} ${chapter} – OpenVertaling + Midrasj`;
+      $('breadcrumb').textContent = b ? HEADER_LABEL(b) : 'OpenVertaling';
+      const intro = $('intro-link');
+      intro.textContent = `Inleiding op ${name}`;
+      intro.hidden = !b;
+      const prev = b ? vorigHoofdstuk(book, chapter) : null;
+      const next = b ? volgendHoofdstuk(book, chapter) : null;
+      for (const [el, target, word] of [[$('nav-prev'), prev, 'Vorig'], [$('nav-next'), next, 'Volgend']]) {
+        if (target) {
+          el.href = hashVoor(target.book, target.chapter);
+          el.removeAttribute('aria-disabled');
+          el.title = `${word} hoofdstuk: ${hoofdstukLabel(target)}`;
+          el.setAttribute('aria-label', el.title);
+        } else {
+          el.removeAttribute('href');
+          el.setAttribute('aria-disabled', 'true');
+          el.title = `${word} hoofdstuk`;
+          el.setAttribute('aria-label', el.title);
+        }
+      }
+      const pager = $('pager');
+      const link = (t, cls, word) => (t ? `<a class="${cls}" href="${escapeHtml(hashVoor(t.book, t.chapter))}"><small>${cls === 'prev' ? '‹ ' : ''}${word}${cls === 'next' ? ' ›' : ''}</small>${escapeHtml(hoofdstukLabel(t))}</a>` : '');
+      pager.innerHTML = link(prev, 'prev', 'Vorig hoofdstuk') + link(next, 'next', 'Volgend hoofdstuk');
+      pager.hidden = !prev && !next;
+      $('midrash-suggest-link').hidden = !heeftCommentaar(book, chapter);
+      closeIntro();
+    }
+
+    function closeIntro() {
+      introToken++;
+      $('intro-panel').hidden = true;
+      $('intro-link').setAttribute('aria-expanded', 'false');
+    }
+
+    /** Inleiding op het boek: een klein statisch bestand per boek (data/inleidingen/<slug>.json). */
+    async function toggleIntro() {
+      const panel = $('intro-panel');
+      if (!panel.hidden) { closeIntro(); return; }
+      const b = getBoek(current?.book);
+      if (!b) return;
+      const token = ++introToken;
+      $('intro-link').setAttribute('aria-expanded', 'true');
+      $('intro-title').textContent = `Inleiding op ${b.naam}`;
+      $('intro-text').textContent = 'Laden…';
+      panel.hidden = false;
+      try {
+        const res = await fetch(`/data/inleidingen/${encodeURIComponent(b.slug)}.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (token !== introToken) return;
+        $('intro-text').textContent = data.inleiding || 'Geen inleiding beschikbaar.';
+      } catch {
+        if (token === introToken) $('intro-text').textContent = 'De inleiding kon niet worden geladen.';
+      }
+      if (token === introToken) panel.scrollIntoView({ block: 'nearest', behavior: motion() });
+    }
+    $('intro-link').addEventListener('click', (e) => { e.preventDefault(); toggleIntro(); });
+    document.querySelectorAll('.links a[data-todo]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+
+    function resetCommentaryState() {
       passages = null;
       rashiRows = [];
       midrashError = null;
@@ -243,15 +443,49 @@
       document.querySelectorAll('.verse.sync').forEach((e) => e.classList.remove('sync'));
       const bar = $('verse-bar');
       if (bar) { bar.hidden = true; bar.classList.remove('expanded'); }
+    }
+
+    function showUnknown({ book, chapter }) {
+      const b = getBoek(book);
+      resetCommentaryState();
+      loadToken++;
+      document.body.classList.add('solo');
+      $('title').textContent = b ? `${b.naam} ${chapter}` : 'Bijbelboek niet gevonden';
+      $('book-btn-label').textContent = 'Kies een boek';
+      $('breadcrumb').textContent = 'OpenVertaling';
+      document.title = 'Kies een boek – OpenVertaling + Midrasj';
+      $('chapter-summary').hidden = true;
+      $('toolbar').hidden = true;
+      $('pager').hidden = true;
+      $('intro-link').hidden = true;
+      $('midrash-suggest-link').hidden = true;
+      $('nav-prev').removeAttribute('href'); $('nav-prev').setAttribute('aria-disabled', 'true');
+      $('nav-next').removeAttribute('href'); $('nav-next').setAttribute('aria-disabled', 'true');
+      closeIntro();
+      const what = b
+        ? `${escapeHtml(b.naam)} heeft ${aantalHoofdstukken(b)} hoofdstuk${aantalHoofdstukken(b) === 1 ? '' : 'ken'}; hoofdstuk ${escapeHtml(chapter)} bestaat niet.`
+        : `Het boek “${escapeHtml(book)}” kennen we niet.`;
+      $('verses').innerHTML = `<div class="error-box"><p>${what}</p><p><button type="button" class="btn-link" id="unknown-pick">Kies een boek</button>`
+        + `${b ? `<a href="${escapeHtml(hashVoor(b.slug, b.h[0]))}">Naar ${escapeHtml(b.naam)} ${b.h[0]}</a>` : ''}</p></div>`;
+      $('unknown-pick').addEventListener('click', () => openPicker());
+    }
+
+    async function loadChapter({ book, chapter, verse, verseEnd }) {
+      const token = ++loadToken;
+      const bookInfo = getBoek(book);
+      if (!bookInfo || !heeftHoofdstuk(bookInfo, chapter)) { showUnknown({ book, chapter }); return; }
+      const commentaar = heeftCommentaar(book, chapter);
+      resetCommentaryState();
+      document.body.classList.toggle('solo', !commentaar);
+      if (location.hash) bewaarLaatst(localStorage, book, chapter); // alleen bewust gekozen hoofdstukken, niet de standaardpagina
       $('verses').textContent = 'Laden…';
       $('toolbar').hidden = true;
       $('ubs-note').hidden = true;
-      $('chapter-summary').hidden = !isGen1;
-      $('section-title').hidden = !isGen1;
-      updateTitle();
+      $('chapter-summary').hidden = true;
+      updateHeader(book, chapter);
       const ext = externalUrl({ book, chapter });
       $('ext-link').innerHTML = `<a href="${escapeHtml(ext)}" target="_blank" rel="noopener">Dit hoofdstuk op openvertaling.nl ↗</a>`;
-      loadMidrash(book, chapter);
+      if (commentaar) loadMidrash(book, chapter);
       try {
         const res = await fetch(`/api/chapter?book=${encodeURIComponent(book)}&chapter=${chapter}`);
         const data = await res.json();
@@ -261,19 +495,18 @@
           e.notFound = data.error === 'not_found';
           throw e;
         }
-        const name = (data.book && data.book.name) || book;
-        $('title').textContent = `${name} ${chapter}`;
-        document.title = `${name} ${chapter} – Openvertaling + Midrasj`;
-        $('breadcrumb').textContent = `${data.book && data.book.testament === 'NT' ? 'Nieuwe Testament' : data.book && data.book.testament === 'AP' ? 'Apocriefen' : 'Oude Testament'} · Openvertaling + Midrasj`;
+        const summary = typeof data.summary === 'string' ? data.summary.trim() : '';
+        $('chapter-summary').innerHTML = renderSummary(summary);
+        $('chapter-summary').hidden = !summary;
         const inRange = (n) => verse != null && n >= verse && n <= (verseEnd ?? verse);
-        $('verses').innerHTML = data.verses.map((v) => renderVerse(v, { open: false })).join('');
+        $('verses').innerHTML = renderChapterBody(data.verses, data.headings, { open: false });
         data.verses.forEach((v) => { if (inRange(v.verse)) $(`v${v.verse}`)?.classList.add('target'); });
         document.querySelectorAll('sup.note-marker').forEach((s) => { s.tabIndex = 0; s.setAttribute('role', 'button'); s.title = 'Toon kanttekening'; });
         $('toolbar').hidden = !document.querySelector('details.notes');
         $('toggle-notes').textContent = 'Alle kanttekeningen openen';
         $('ubs-note').hidden = !hasParallel(data.verses);
         if (verse != null) scrollVerseInBible(verse, verseEnd, { force: true, block: 'center' });
-        else if (isDesktop()) document.querySelector('.bible').scrollTo({ top: 0 });
+        else if (commentaar && isDesktop()) document.querySelector('.bible').scrollTo({ top: 0 });
         else window.scrollTo(0, 0);
         versesShown = true;
         decorateVerses();
@@ -484,6 +717,11 @@
     function scrollVerseInBible(start, end, { force = false, block = 'nearest', page = false } = {}) {
       const first = $(`v${start}`);
       if (!first) return;
+      if (document.body.classList.contains('solo')) {
+        // Zonder commentaarkolom scrolt gewoon de pagina.
+        if (force) first.scrollIntoView({ block: block === 'start' ? 'start' : 'center', behavior: motion() });
+        return;
+      }
       if (!isDesktop()) {
         // Op mobiel de pagina alleen verschuiven als de gebruiker dat zelf vraagt (balk).
         if (page) first.scrollIntoView({ block: block === 'nearest' ? 'start' : block, behavior: motion() });
@@ -671,6 +909,92 @@
     window.suggest = function suggest() {
       alert('Suggestieformulier volgt (schrijft naar Supabase).');
     };
+
+    // ---- Boekenkiezer ----
+    const dlg = $('book-dialog');
+    const pickerState = { filter: 'alles' };
+
+    function renderPickerList() {
+      $('picker-list').innerHTML = renderBoekenLijst({ query: $('picker-search').value, filter: pickerState.filter, huidig: current?.book });
+      const searching = $('picker-search').value.trim() !== '';
+      $('picker-chips').hidden = false;
+      const last = leesLaatst(localStorage);
+      const card = $('picker-continue');
+      card.hidden = !last || searching;
+      if (last) {
+        card.href = hashVoor(last.book, last.chapter);
+        card.querySelector('.continue-title').textContent = hoofdstukLabel(last);
+      }
+    }
+
+    function showPickerBooks() {
+      $('picker-hoofdstukken').hidden = true;
+      $('picker-boeken').hidden = false;
+      $('picker-back').hidden = true;
+      $('picker-chips').innerHTML = renderFilterChips(pickerState.filter);
+      renderPickerList();
+    }
+
+    function showPickerChapters(slug) {
+      const b = getBoek(slug);
+      if (!b) return;
+      $('picker-boeken').hidden = true;
+      const box = $('picker-hoofdstukken');
+      box.innerHTML = renderHoofdstukkenGrid(slug, current?.book === slug ? current.chapter : null);
+      box.hidden = false;
+      $('picker-back').hidden = false;
+      $('picker-body').scrollTo({ top: 0 });
+      (box.querySelector('a[aria-current]') || box.querySelector('a.ch'))?.focus({ preventScroll: true });
+    }
+
+    function openPicker() {
+      if (dlg.open) return;
+      $('picker-search').value = '';
+      showPickerBooks();
+      document.body.classList.add('modal-open');
+      dlg.showModal();
+      $('picker-body').scrollTo({ top: 0 });
+      if (isDesktop()) $('picker-search').focus(); // op mobiel niet: dan springt het toetsenbord meteen open
+    }
+
+    function closePicker() { if (dlg.open) dlg.close(); }
+    dlg.addEventListener('close', () => document.body.classList.remove('modal-open'));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) closePicker(); }); // klik op de achtergrond
+    $('book-btn').addEventListener('click', openPicker);
+    $('picker-close').addEventListener('click', closePicker);
+    $('picker-back').addEventListener('click', () => { showPickerBooks(); $('picker-search').focus({ preventScroll: true }); });
+    $('picker-search').addEventListener('input', renderPickerList);
+    $('picker-search').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const q = $('picker-search').value.trim();
+      const ref = parseVerwijzing(q);
+      if (ref) { location.hash = hashVoor(ref.boek.slug, ref.chapter, ref.verse, ref.verseEnd); closePicker(); return; }
+      const first = zoekBoeken(q).filter((b) => pickerState.filter === 'alles' || b.testament === pickerState.filter)[0];
+      if (first) pickBook(first.slug);
+    });
+    $('picker-chips').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-filter]');
+      if (!c) return;
+      pickerState.filter = c.dataset.filter;
+      $('picker-chips').innerHTML = renderFilterChips(pickerState.filter);
+      renderPickerList();
+      $('picker-chips').querySelector(`[data-filter="${pickerState.filter}"]`)?.focus({ preventScroll: true });
+    });
+    function pickBook(slug) {
+      const b = getBoek(slug);
+      if (!b) return;
+      if (aantalHoofdstukken(b) === 1) { location.hash = hashVoor(b.slug, b.h[0]); closePicker(); return; }
+      showPickerChapters(slug);
+    }
+    $('picker-list').addEventListener('click', (e) => {
+      if (e.target.closest('a[href]')) { closePicker(); return; } // verwijzing "Ga naar …"
+      const t = e.target.closest('.tile');
+      if (t) pickBook(t.dataset.slug);
+    });
+    $('picker-continue').addEventListener('click', closePicker);
+    $('picker-hoofdstukken').addEventListener('click', (e) => { if (e.target.closest('a.ch')) closePicker(); });
+    window.addEventListener('hashchange', closePicker);
 
     window.addEventListener('hashchange', route);
     route();

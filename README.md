@@ -56,3 +56,22 @@ hash-routing zoals `#genesis/1/26` intact). Bij "Beide" staat per vers eerst *Ra
   *Pentateuch with Rashi’s Commentary* van M. Rosenbaum en A.M. Silbermann (Londen, 1929–1934, Public Domain) via Sefaria;
   de Nederlandse tekst is een eigen vertaling daarvan en kan nog door een kenner worden nagelezen.
 - Bij Rashi geldt dezelfde 3-regel-weergave, "Meer lezen", sticky bijbelkolom en mobiele versbalk als bij de midrasj; het Hebreeuws is uitklapbaar.
+
+## Alle bijbelboeken, boekenkiezer en navigatie
+De site toont alle 82 boeken van de OpenVertaling (Oude Testament, Apocriefen, Nieuwe Testament) via `/api/chapter`
+(kanttekeningen, verwijzingen, kopjes en hoofdstuk-samenvatting; `headings=1`). Routing blijft `#boek/hoofdstuk[/vers[-vers]]`
+met de slugs van de API (`#johannes/3/16`, `#psalmen/119`); kruisverwijzingen openen elk boek.
+
+- **Kiezer** (knop "Johannes 1 ⌄" in de kop): zoeken op naam, afkorting of verwijzing (`joh`, `1 kor`, `joël`, `joh 3:16`),
+  filter Alles / Oude Testament / Apocriefen / Nieuwe Testament, gekleurde tegels per groep met aantal hoofdstukken,
+  "Verder lezen" (localStorage `midrasj-laatst`; alleen bewust gekozen hoofdstukken, de standaardpagina Genesis 1 telt niet mee)
+  en daarna een hoofdstukkenraster (eenhoofdstuksboeken openen direct). Apocriefe boeken hebben niet altijd hoofdstuk 1
+  (Esther (apocrief) loopt van 10 t/m 16); de kiezer gebruikt de echte nummers.
+- **Vorige/volgende** (pijlen in de kop en onder de tekst) lopen over boekgrenzen heen. OT → NT gaat rechtstreeks (Maleachi 4 → Mattheüs 1);
+  de apocriefen vormen een eigen reeks die aan beide kanten op die twee punten aansluit.
+- **Commentaarkolom** (midrasj/Rashi + toggle) verschijnt alleen voor hoofdstukken in `COMMENTAAR_HOOFDSTUKKEN` (`js/boeken.js`, nu `genesis/1`);
+  overal elders staat de bijbeltekst op leesbare breedte zonder kolom. Voeg een hoofdstuk daar toe zodra er data voor is.
+- **Boekeninleidingen** ("Inleiding op …") komen uit `data/inleidingen/<slug>.json` (CC0, uit de open-vertaling-repository).
+- **Data**: `js/boeken-data.js` (boeken, hoofdstukken, groepen) en `data/inleidingen/` worden gegenereerd met
+  `node scripts/bouw-boeken.mjs` (haalt `boeken.json` en de boekbestanden van GitHub; optioneel een lokale kopie als argument).
+  Afkortingen en groepering staan in dat script.

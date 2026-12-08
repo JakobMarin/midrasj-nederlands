@@ -1,7 +1,8 @@
 /**
  * Vercel Serverless Function
  * Haalt een hoofdstuk op van Openvertaling, inclusief kanttekeningen (`notes`),
- * tekstverwijzingen (`references`) en opgemaakte tekst (`html`, met kanttekeningmarkeringen).
+ * tekstverwijzingen (`references`), opgemaakte tekst (`html`, met kanttekeningmarkeringen),
+ * kopjes (`headings`) en de samenvatting van het hoofdstuk (`summary`).
  *
  * Query: book (slug, bv. genesis), chapter (nummer), verses (optioneel, bv. 16 of 16-18)
  * Vereist environment variable: OPENVERTALING_API_KEY
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
     notes: '1', // kanttekeningen per vers
     refs: '1', // tekstverwijzingen per vers
     format: 'html', // vers-html met kanttekeningmarkeringen
+    headings: '1', // kopjes boven tekstgedeelten + samenvatting van het hoofdstuk
   });
   if (verses !== undefined) params.set('verses', String(verses));
 
