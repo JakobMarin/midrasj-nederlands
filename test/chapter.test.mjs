@@ -289,3 +289,184 @@ test('api/rashi: filtert op boek, hoofdstuk en status; sorteert; valideert', asy
   const r3 = mockRes(); await bad({ query: {} }, r3);
   assert.equal(r3.statusCode, 500); assert.deepEqual(r3.body, { error: 'boom' });
 });
+
+// ---------- Alle bijbelboeken, kiezer en navigatie ----------
+import { BOEKEN, GROEPEN, TESTAMENTEN, getBoek, aantalHoofdstukken, hoofdstukken, heeftHoofdstuk, boekenPerGroep, normaliseer, zoekBoeken,
+  parseVerwijzing, hashVoor, vorigHoofdstuk, volgendHoofdstuk, hoofdstukLabel, heeftCommentaar, leesLaatst, bewaarLaatst } from '../js/boeken.js';
+import { renderBoekenLijst, renderHoofdstukkenGrid, renderFilterChips, renderBoekTegel } from '../js/boeken-ui.js';
+import { renderChapterBody, renderHeading, renderSummary } from '../js/bijbel.js';
+
+test('boekenlijst: 82 boeken (OT 39, apocriefen 16, NT 27) met unieke slugs en afkortingen', () => {
+  assert.equal(BOEKEN.length, 82);
+  const per = (t) => BOEKEN.filter((b) => b.testament === t).length;
+  assert.deepEqual([per('OT'), per('AP'), per('NT')], [39, 16, 27]);
+  assert.equal(new Set(BOEKEN.map((b) => b.slug)).size, 82);
+  assert.equal(new Set(BOEKEN.map((b) => normaliseer(b.afk))).size, 82, 'afkortingen uniek');
+  for (const b of BOEKEN) {
+    assert.match(b.slug, /^[a-z0-9]+$/, b.slug); // past in parseHash en api/chapter.js
+    assert.ok(GROEPEN.some((g) => g.id === b.groep && g.testament === b.testament), `${b.slug} groep`);
+    assert.ok(b.h[0] >= 1 && b.h[1] >= b.h[0]);
+  }
+  assert.equal(aantalHoofdstukken(getBoek('psalmen')), 150);
+  assert.equal(aantalHoofdstukken(getBoek('openbaring')), 22);
+  assert.deepEqual(hoofdstukken(getBoek('estherapocrief')), [10, 11, 12, 13, 14, 15, 16]);
+  assert.equal(heeftHoofdstuk(getBoek('johannes'), 21), true);
+  assert.equal(heeftHoofdstuk(getBoek('johannes'), 22), false);
+  assert.equal(heeftHoofdstuk(getBoek('estherapocrief'), 1), false);
+  assert.equal(getBoek('foo'), null);
+  assert.deepEqual(BOEKEN.slice(0, 5).map((b) => b.afk), ['Gen', 'Ex', 'Lev', 'Num', 'Deut']);
+});
+
+test('boekenPerGroep: groepen zoals in de kiezer', () => {
+  const per = boekenPerGroep();
+  assert.deepEqual(per.map((t) => t.titel), ['Oude Testament', 'Apocriefen', 'Nieuwe Testament']);
+  assert.deepEqual(per[0].groepen.map((g) => g.titel), ['De wet', 'Geschiedenis', 'Poëzie en wijsheid', 'Grote profeten', 'Kleine profeten']);
+  assert.deepEqual(per[0].groepen[3].boeken.map((b) => b.afk), ['Jes', 'Jer', 'Klaagl', 'Ez', 'Dan']);
+  assert.deepEqual(per[0].groepen[2].boeken.map((b) => b.afk), ['Job', 'Ps', 'Spr', 'Pred', 'Hoogl']);
+  assert.equal(per.reduce((n, t) => n + t.groepen.reduce((m, g) => m + g.boeken.length, 0), 0), 82);
+});
+
+test('zoeken: naam, afkorting, accenten en verwijzingen', () => {
+  const afk = (q) => zoekBoeken(q).map((b) => b.afk).join();
+  assert.equal(afk('joh'), 'Joh,1 Joh,2 Joh,3 Joh');
+  assert.equal(afk('Psalmen'), 'Ps');
+  assert.equal(afk('ps'), 'Ps');
+  assert.equal(afk('1 kor'), '1 Kor');
+  assert.equal(afk('1kor'), '1 Kor');
+  assert.equal(afk('joël'), 'Joël');
+  assert.equal(afk('joel'), 'Joël');
+  assert.equal(afk('openb'), 'Openb');
+  assert.equal(afk('hebr'), 'Hebr');
+  assert.equal(zoekBoeken('Kor').length, 2);
+  assert.equal(zoekBoeken('xyzq').length, 0);
+  assert.equal(zoekBoeken('').length, 0);
+  assert.equal(normaliseer('Esther (ap.)'), 'estherap');
+
+  const r = parseVerwijzing('Joh 3:16-18');
+  assert.deepEqual([r.boek.slug, r.chapter, r.verse, r.verseEnd], ['johannes', 3, 16, 18]);
+  assert.equal(parseVerwijzing('psalm119:105').verse, 105);
+  assert.equal(parseVerwijzing('1 kor 13').boek.slug, '1korinthiers');
+  assert.equal(parseVerwijzing('joh 3').verse, null);
+  assert.equal(parseVerwijzing('joh 99'), null);
+  assert.equal(parseVerwijzing('joh'), null);
+  assert.equal(parseVerwijzing('est (ap.) 10').boek.slug, 'estherapocrief');
+  assert.equal(hashVoor('johannes', 3, 16, 18), '#johannes/3/16-18');
+  assert.equal(hashVoor('johannes', 3), '#johannes/3');
+  assert.deepEqual(parseHash('#johannes/3/16-18'), { book: 'johannes', chapter: 3, verse: 16, verseEnd: 18 });
+});
+
+test('vorig/volgend hoofdstuk over boekgrenzen; apocriefen als eigen reeks', () => {
+  assert.deepEqual(volgendHoofdstuk('genesis', 50), { book: 'exodus', chapter: 1 });
+  assert.deepEqual(vorigHoofdstuk('exodus', 1), { book: 'genesis', chapter: 50 });
+  assert.deepEqual(vorigHoofdstuk('johannes', 1), { book: 'lukas', chapter: 24 });
+  assert.deepEqual(volgendHoofdstuk('johannes', 21), { book: 'handelingen', chapter: 1 });
+  assert.equal(vorigHoofdstuk('genesis', 1), null);
+  assert.equal(volgendHoofdstuk('openbaring', 22), null);
+  assert.deepEqual(volgendHoofdstuk('maleachi', 4), { book: 'mattheus', chapter: 1 });
+  assert.deepEqual(vorigHoofdstuk('mattheus', 1), { book: 'maleachi', chapter: 4 });
+  assert.deepEqual(vorigHoofdstuk('3ezra', 1), { book: 'maleachi', chapter: 4 });
+  assert.deepEqual(volgendHoofdstuk('3makkabeeen', 7), { book: 'mattheus', chapter: 1 });
+  assert.deepEqual(vorigHoofdstuk('estherapocrief', 10), { book: 'baruch', chapter: 6 });
+  assert.deepEqual(volgendHoofdstuk('estherapocrief', 16), { book: 'gebedvanazaria', chapter: 1 });
+  assert.equal(hoofdstukLabel({ book: '1korinthiers', chapter: 13 }), '1 Korintiërs 13');
+  // Elke stap vooruit en weer terug komt op dezelfde plek uit; alle hoofdstukken zijn bereikbaar.
+  let seen = 0;
+  let at = { book: 'genesis', chapter: 1 };
+  for (let guard = 0; at && guard < 5000; guard++) {
+    seen++;
+    const nx = volgendHoofdstuk(at.book, at.chapter);
+    if (nx) assert.deepEqual(vorigHoofdstuk(nx.book, nx.chapter), at);
+    at = nx;
+  }
+  const nietAp = BOEKEN.filter((b) => b.testament !== 'AP').reduce((n, b) => n + aantalHoofdstukken(b), 0);
+  assert.equal(seen, nietAp);
+  assert.equal(nietAp, 929 + 260, 'OT 929 + NT 260 hoofdstukken');
+});
+
+test('commentaarkolom alleen waar we midrasj/Rashi hebben', () => {
+  assert.equal(heeftCommentaar('genesis', 1), true);
+  assert.equal(heeftCommentaar('genesis', 2), false);
+  assert.equal(heeftCommentaar('johannes', 1), false);
+});
+
+test('verder lezen: opslaan en teruglezen, onzin wordt genegeerd', () => {
+  const mem = new Map();
+  const storage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v) };
+  assert.equal(leesLaatst(storage), null);
+  bewaarLaatst(storage, 'johannes', 3);
+  assert.deepEqual(leesLaatst(storage), { book: 'johannes', chapter: 3 });
+  storage.setItem('midrasj-laatst', JSON.stringify({ book: 'johannes', chapter: 99 }));
+  assert.equal(leesLaatst(storage), null);
+  storage.setItem('midrasj-laatst', '{kapot');
+  assert.equal(leesLaatst(storage), null);
+  assert.equal(leesLaatst({ getItem() { throw new Error('geen toegang'); } }), null);
+});
+
+test('kiezer-HTML: tegels, groepen, filter, zoekresultaten en hoofdstukkenraster', () => {
+  const tegel = renderBoekTegel(getBoek('genesis'));
+  assert.match(tegel, /class="tile g-wet" data-slug="genesis"/);
+  assert.match(tegel, /tile-n" aria-hidden="true">50</);
+  assert.match(tegel, /tile-afk">Gen</);
+  assert.match(tegel, /tile-naam">Genesis</);
+  const alles = renderBoekenLijst({});
+  assert.equal((alles.match(/class="tile /g) || []).length, 82);
+  assert.match(alles, /picker-groupname">De wet</);
+  assert.match(alles, /picker-groupname">Brieven van Paulus</);
+  assert.doesNotMatch(alles, /picker-groupname">Apocriefe boeken</, 'één groep: geen aparte tussenkop');
+  const nt = renderBoekenLijst({ filter: 'NT' });
+  assert.equal((nt.match(/class="tile /g) || []).length, 27);
+  assert.doesNotMatch(nt, /Oude Testament/);
+  const zoek = renderBoekenLijst({ query: 'joh' });
+  assert.equal((zoek.match(/class="tile /g) || []).length, 4);
+  assert.doesNotMatch(zoek, /picker-testament/);
+  assert.equal((renderBoekenLijst({ query: 'joh', filter: 'OT' }).match(/class="tile /g) || []).length, 0);
+  assert.match(renderBoekenLijst({ query: '<img src=x>' }), /Geen boek gevonden voor “&lt;img src=x&gt;”/);
+  assert.match(renderBoekenLijst({ query: 'joh 3:16' }), /class="goto g-evangelien" href="#johannes\/3\/16"/);
+  assert.match(renderFilterChips('AP'), /data-filter="AP" aria-pressed="true"/);
+  const grid = renderHoofdstukkenGrid('estherapocrief', 12);
+  assert.deepEqual([...grid.matchAll(/data-chapter="(\d+)"/g)].map((m) => Number(m[1])), [10, 11, 12, 13, 14, 15, 16]);
+  assert.match(grid, /href="#estherapocrief\/12" data-chapter="12" aria-current="page"/);
+  assert.equal(renderHoofdstukkenGrid('foo'), '');
+  assert.equal(TESTAMENTEN.length, 3);
+});
+
+test('renderChapterBody: kopjes vóór het juiste vers; samenvatting met vers-nummers', () => {
+  const verses = [{ verse: 1, text: 'a' }, { verse: 2, text: 'b' }, { verse: 3, text: 'c' }];
+  const html = renderChapterBody(verses, [{ verse: 1, title: 'Eerste <kopje>' }, { verse: 3, title: 'Derde' }, { verse: 9, title: 'Bestaat niet' }, { verse: 2, title: '' }]);
+  assert.ok(html.indexOf('Eerste &lt;kopje&gt;') < html.indexOf('id="v1"'));
+  assert.ok(html.indexOf('id="v2"') < html.indexOf('>Derde<') && html.indexOf('>Derde<') < html.indexOf('id="v3"'));
+  assert.doesNotMatch(html, /Bestaat niet/);
+  assert.equal((html.match(/class="pericope"/g) || []).length, 2);
+  assert.equal(renderChapterBody(verses).includes('pericope'), false);
+  assert.equal(renderChapterBody(verses, null).includes('pericope'), false);
+  assert.match(renderHeading({ verse: 5, title: 'X' }), /^<h3 class="pericope" data-before-verse="5">X<\/h3>$/);
+  assert.equal(renderSummary('1 De persoon. 14 En dat <b>Woord</b>; 15-17 Johannes, de 2e keer.'),
+    '<span class="sum-n">1</span> De persoon. <span class="sum-n">14</span> En dat &lt;b&gt;Woord&lt;/b&gt;; <span class="sum-n">15-17</span> Johannes, de 2e keer.');
+  assert.equal(renderSummary('God schept, vers 1-2, en het licht'), 'God schept, vers 1-2, en het licht');
+  assert.equal(renderSummary(''), '');
+});
+
+test('kruisverwijzingen werken voor elk boek en tonen de volledige naam', () => {
+  const html = renderVerse({ verse: 1, text: 't', notes: [{ marker: 'a', kind: 'crossref', text: 'Spr. 8:22.' }],
+    references: [{ marker: 'a', book: 'spreuken', chapter: 8, verse: 22, verseEnd: null }, { marker: 'a', book: '1johannes', chapter: 1, verse: 1, verseEnd: 3 }] });
+  assert.match(html, /href="#spreuken\/8\/22"[^>]*>Spreuken 8:22</);
+  assert.match(html, /href="#1johannes\/1\/1-3"[^>]*>1 Johannes 1:1-3</);
+  assert.equal(refLabel({ book: 'estherapocrief', chapter: 10 }), 'Esther (apocrief) 10');
+  assert.equal(refLabel({ book: 'onbekend', chapter: 1 }), 'Onbekend 1');
+});
+
+test('chapter.js vraagt ook kopjes en samenvatting op (headings=1) en geeft ze door', async () => {
+  process.env.OPENVERTALING_API_KEY = 'ov_test';
+  let seen;
+  globalThis.fetch = async (url) => {
+    seen = new URL(url);
+    return { ok: true, status: 200, json: async () => ({ result: '1', summary: 'Samenvatting', headings: [{ verse: 1, title: 'Kopje' }], verses: [{ verse: 1, text: 't' }] }) };
+  };
+  const res = mockRes();
+  await handler({ query: { book: 'estherapocrief', chapter: '10' } }, res);
+  assert.equal(seen.searchParams.get('headings'), '1');
+  assert.equal(seen.searchParams.get('book'), 'estherapocrief');
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.summary, 'Samenvatting');
+  assert.deepEqual(res.body.headings, [{ verse: 1, title: 'Kopje' }]);
+});

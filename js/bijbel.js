@@ -2,6 +2,8 @@
  * Pure helpers voor het tonen van bijbelverzen met kanttekeningen en tekstverwijzingen.
  * Geen DOM nodig, dus ook in Node te testen.
  */
+import { getBoek } from './boeken.js';
+
 export function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -29,7 +31,7 @@ export function externalUrl(ref) {
 /** "Efeziërs 6:5" – gebruikt `reference` van de API, anders een eenvoudige terugval. */
 export function refLabel(ref) {
   if (ref.reference) return ref.reference;
-  const name = ref.book.charAt(0).toUpperCase() + ref.book.slice(1);
+  const name = getBoek(ref.book)?.naam ?? ref.book.charAt(0).toUpperCase() + ref.book.slice(1);
   let s = `${name} ${ref.chapter}`;
   if (ref.verse != null) s += `:${ref.verse}` + (ref.verseEnd != null && ref.verseEnd !== ref.verse ? `-${ref.verseEnd}` : '');
   return s;
@@ -72,6 +74,42 @@ export function renderVerse(v, { open = false } = {}) {
   }
   return `<div class="verse" id="v${Number(v.verse)}" data-verse="${Number(v.verse)}">`
     + `<p class="verse-text"><strong>${Number(v.verse)}</strong> ${textHtml}</p>${details}</div>`;
+}
+
+/**
+ * Samenvatting van het hoofdstuk. De API zet vers-nummers in de lopende tekst ("1 De persoon … 14 En dat …");
+ * die krijgen een eigen (gedempte, vette) opmaak zodat ze niet met de tekst versmelten.
+ */
+export function renderSummary(text) {
+  return escapeHtml(String(text ?? '').trim()).replace(/(^|[.!?;:]\s+)(\d{1,3}(?:[-–]\d{1,3})?)(?=\s+\p{L})/gu, '$1<span class="sum-n">$2</span>');
+}
+
+/** Kopje boven een tekstgedeelte, bv. "Het Woord is vlees geworden". */
+export function renderHeading(h) {
+  return `<h3 class="pericope" data-before-verse="${Number(h.verse)}">${escapeHtml(h.title)}</h3>`;
+}
+
+/**
+ * De verzen van een hoofdstuk, met de kopjes van de API (`headings: [{ verse, title }]`) vóór het vers waar ze bij horen.
+ * Kopjes zonder titel of voor een vers dat er niet is, worden overgeslagen.
+ */
+export function renderChapterBody(verses, headings = [], opts = {}) {
+  const byVerse = new Map();
+  for (const h of Array.isArray(headings) ? headings : []) {
+    if (!h || !h.title || !Number.isFinite(Number(h.verse))) continue;
+    const k = Number(h.verse);
+    if (!byVerse.has(k)) byVerse.set(k, []);
+    byVerse.get(k).push(h);
+  }
+  const shown = new Set((verses || []).map((v) => Number(v.verse)));
+  const first = (verses || [])[0] ? Number((verses || [])[0].verse) : null;
+  let html = '';
+  // Een kopje voor een niet-bestaand vers (bv. vers 0) komt vóór het eerste vers.
+  for (const [k, hs] of byVerse) if (!shown.has(k) && first !== null && k < first) html += hs.map(renderHeading).join('');
+  for (const v of verses || []) {
+    html += (byVerse.get(Number(v.verse)) || []).map(renderHeading).join('') + renderVerse(v, opts);
+  }
+  return html;
 }
 
 export function hasParallel(verses) {
