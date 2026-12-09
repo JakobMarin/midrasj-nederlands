@@ -59,6 +59,11 @@
       text-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 12px rgba(0,0,0,.5);
     }
     .home-logo:hover .wordmark { color: #fff1cc; }
+    .wordmark { white-space: nowrap; }
+    .wordmark-he {
+      font-family: "Noto Serif Hebrew", "David Libre", "Frank Ruehl CLM", "SBL Hebrew", "Ezra SIL", "Times New Roman", serif;
+      font-size: 1.08em; font-weight: 700; letter-spacing: 0; unicode-bidi: isolate;
+    }
     .reader-nav { margin: 0; flex: none; }
     .nav-pill { display: inline-flex; align-items: stretch; background: #fff; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.3); overflow: hidden; }
     .nav-arrow { display: flex; align-items: center; justify-content: center; width: 2.6rem; min-height: 40px; color: var(--link); text-decoration: none; font-size: 1.5rem; line-height: 1; user-select: none; }
@@ -299,7 +304,9 @@
       .nav-arrow { width: 2.3rem; min-height: 38px; }
       .book-btn { min-height: 38px; padding: 0.3rem 0.7rem; font-size: 0.95rem; }
       .book-btn svg { display: none; }
-      body.solo .bible { padding: 1.4rem 1rem 2rem; }
+      body.solo .bible { padding: 0.5rem 1rem 2rem; }
+      .bible { padding-top: 0.5rem; }
+      .chapter-head { padding-bottom: 0.3rem; }
       .chapter-head h1 { font-size: 1.8rem; }
       dialog.picker { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
       .tiles { grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.45rem; }
@@ -314,7 +321,7 @@
     <div class="header-inner">
       <a class="home-logo" id="home-logo" href="#genesis/1" aria-label="Naar Genesis 1" title="Naar Genesis 1">
         <img src="/assets/logo.webp" alt="" width="54" height="54" decoding="async">
-        <span class="wordmark">Midrasj</span>
+        <span class="wordmark">Bijbel <span class="wordmark-he" lang="he" dir="rtl">ספרים</span></span>
       </a>
       <div class="reader-nav">
         <div class="nav-pill" role="group" aria-label="Hoofdstuk kiezen">
