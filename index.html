@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Genesis 1 – Openvertaling + Midrasj</title>
+  <link rel="icon" href="/assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b1a3a">
   <style>
     :root {
       --text: #1a1a1a;
@@ -13,22 +17,62 @@
       --border: #e5e5e5;
       --accent: #2c5aa0;
       --link: #0b5fff;
+      --header-h: 72px; /* wordt door JS op de echte hoogte van de vaste kopbalk gezet */
+      --navy: #0b1a3a;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
-    .site-header { padding: 1rem 2rem 1.1rem; border-bottom: 1px solid var(--border); background: #fafafa; }
-    .header-inner { max-width: 1200px; margin: 0 auto; }
-    .reader-nav { margin: 0 0 0.9rem; }
-    .nav-pill { display: inline-flex; align-items: stretch; background: #fff; border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.05); overflow: hidden; }
-    .nav-arrow { display: flex; align-items: center; justify-content: center; width: 2.9rem; min-height: 44px; color: var(--link); text-decoration: none; font-size: 1.5rem; line-height: 1; user-select: none; }
+    /* ---------- Vaste kopbalk ---------- */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      height: var(--header-h);
+      background-color: var(--navy);
+      background-image: url("/assets/header-banner.webp");
+      background-size: cover;
+      background-position: left 66%;
+      background-repeat: no-repeat;
+      box-shadow: 0 2px 12px rgba(0,0,0,.28);
+    }
+    @media (max-width: 800px) { .site-header { background-image: url("/assets/header-banner-768.webp"); } }
+    /* Donkere waas aan de rechterkant, zodat de knoppen goed leesbaar zijn. */
+    .site-header::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(6,14,38,0) 30%, rgba(6,14,38,.35) 58%, rgba(6,14,38,.72) 100%);
+    }
+    .header-inner {
+      position: relative; z-index: 1; height: 100%;
+      max-width: 1200px; margin: 0 auto; padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .home-logo {
+      display: inline-flex; align-items: center; gap: 0.65rem; flex: none;
+      text-decoration: none; border-radius: 12px; padding: 4px;
+    }
+    .home-logo img {
+      display: block; width: 60px; height: 60px; border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, #fffdf8 55%, #f3e8cf 100%); padding: 8px; box-sizing: border-box;
+      box-shadow: 0 1px 4px rgba(0,0,0,.35), 0 0 0 1px rgba(212,175,90,.55);
+    }
+    .wordmark {
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+      font-size: 1.55rem; font-weight: 700; letter-spacing: 0.02em; color: #f3e2b3;
+      text-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 12px rgba(0,0,0,.5);
+    }
+    .home-logo:hover .wordmark { color: #fff1cc; }
+    .reader-nav { margin: 0; flex: none; }
+    .nav-pill { display: inline-flex; align-items: stretch; background: #fff; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.3); overflow: hidden; }
+    .nav-arrow { display: flex; align-items: center; justify-content: center; width: 2.6rem; min-height: 40px; color: var(--link); text-decoration: none; font-size: 1.5rem; line-height: 1; user-select: none; }
     .nav-arrow:hover { background: #eef4ff; }
     .nav-arrow[aria-disabled="true"] { color: #bbb; pointer-events: none; }
-    .book-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.4rem 0.9rem; min-height: 44px; background: #fff; color: var(--text); border: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 0; font-size: 1rem; font-weight: 600; }
+    .book-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.3rem 0.9rem; min-height: 40px; background: #fff; color: var(--text); border: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-radius: 0; font-size: 1rem; font-weight: 600; }
     .book-btn:hover { background: #f5f8ff; }
     .book-btn svg { width: 1.15rem; height: 1.15rem; color: var(--link); flex: none; }
     .book-btn .chev { color: var(--muted); font-size: 0.9rem; margin-left: 0.1rem; }
+
+    /* ---------- Hoofdstukkop (scrollt mee) ---------- */
+    .chapter-head { max-width: 1200px; margin: 0 auto; padding: calc(var(--header-h) + 1.1rem) 2rem 1.1rem; }
     .breadcrumb { color: var(--link); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-    .site-header h1 { margin: 0.2rem 0 0.35rem; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; font-size: 2.3rem; font-weight: 700; line-height: 1.15; }
+    .chapter-head h1 { margin: 0.15rem 0 0.3rem; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; font-size: 2.2rem; font-weight: 700; line-height: 1.15; }
     .links { font-size: 0.9rem; }
     .links a { color: var(--accent); margin-right: 1.2rem; text-decoration: none; }
     .links a:hover { text-decoration: underline; }
@@ -51,8 +95,9 @@
     @media (min-width: 801px) {
       .bible {
         position: sticky;
-        top: 0;
-        max-height: 100vh;
+        top: var(--header-h);
+        max-height: calc(100vh - var(--header-h));
+        max-height: calc(100dvh - var(--header-h));
         overflow-y: auto;
         align-self: flex-start;
         scroll-padding: 1rem 0;
@@ -62,8 +107,7 @@
       .bible:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
     }
     body.solo .container { max-width: 56rem; }
-    body.solo .site-header { padding-left: 0; padding-right: 0; }
-    body.solo .header-inner { max-width: 56rem; padding: 0 2.5rem; }
+    body.solo .chapter-head { max-width: 56rem; }
     body.solo .midrash { display: none; }
     body.solo .bible { position: static; max-height: none; overflow: visible; flex: 1 1 auto; overscroll-behavior: auto; }
     .verse.sync { background: #f0f4fb; box-shadow: inset 3px 0 0 #c5d4ef; border-radius: 0 4px 4px 0; }
@@ -76,6 +120,8 @@
     h2 { font-size: 1.25rem; margin: 1.5rem 0 1rem; }
     .verse { margin: 0.8rem 0; font-size: 1.05rem; }
     .verse-text { margin: 0; }
+    .verse { scroll-margin-top: calc(var(--header-h) + 1rem); }
+    h3.pericope, .intro-panel { scroll-margin-top: var(--header-h); }
     .verse.target { background: #eef4ff; border-left: 3px solid var(--link); padding: 0.3rem 0.6rem; margin-left: -0.75rem; border-radius: 0 4px 4px 0; }
     .god-speaks, .direct-speech { font-style: normal; }
     .ov-added { font-style: italic; }
@@ -143,8 +189,8 @@
     details.rashi-hebrew > summary:hover { color: var(--link); }
     details.rashi-hebrew > div { direction: rtl; text-align: right; font-family: "SBL Hebrew", "Ezra SIL", "Times New Roman", serif; font-size: 1.1rem; line-height: 1.9; color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.7rem; }
     @media (min-width: 801px) {
-      .bron-bar { position: sticky; top: 0; z-index: 20; background: var(--sidebar); padding: 0.55rem 0; margin: -0.55rem 0 0.6rem; }
-      .midrash-group, .midrash-block { scroll-margin-top: 3.6rem; }
+      .bron-bar { position: sticky; top: var(--header-h); z-index: 20; background: var(--sidebar); padding: 0.55rem 0; margin: -0.55rem 0 0.6rem; }
+      .midrash-group, .midrash-block { scroll-margin-top: calc(var(--header-h) + 3.6rem); }
     }
     .midrash-group .midrash-verse { display: none; } /* het kopje noemt het vers al */
     .midrash-source { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
@@ -154,10 +200,11 @@
     @media (max-width: 800px) {
       .container { flex-direction: column; }
       .midrash { border-left: none; border-top: 1px solid var(--border); padding-top: 0; }
+      .verse { scroll-margin-top: calc(var(--header-h) + 5.5rem); }
       .verse-bar {
         display: block;
         position: sticky;
-        top: 0;
+        top: var(--header-h);
         z-index: 30;
         margin: 0 -1.8rem 0.8rem;
         padding: 0.55rem 1rem;
@@ -187,8 +234,8 @@
         overflow: hidden;
         min-height: 3.2em; /* vaste hoogte, voorkomt verspringen van de leeslijn */
       }
-      .verse-bar.expanded .verse-bar-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
-      .midrash-group, .midrash-block { scroll-margin-top: 5.5rem; }
+    .verse-bar.expanded .verse-bar-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+      .midrash-group, .midrash-block { scroll-margin-top: calc(var(--header-h) + 5.5rem); }
     }
 
     /* ---------- Boekenkiezer ---------- */
@@ -245,11 +292,15 @@
     .g-algemene-brieven { --tc: #be185d; --tb: #fce9f2; --tbd: #f4bdd8; }
     .g-profetie { --tc: #7c2d12; --tb: #f7e9e2; --tbd: #e5c2b2; }
     @media (max-width: 800px) {
-      .site-header { padding: 0.8rem 1rem 0.9rem; }
-      body.solo .site-header { padding: 0.8rem 0 0.9rem; }
-      body.solo .header-inner { padding: 0 1rem; }
+      .header-inner { padding: 0 0.8rem; gap: 0.5rem; }
+      .chapter-head { padding: calc(var(--header-h) + 0.9rem) 1rem 0.8rem; }
+      .home-logo img { width: 48px; height: 48px; padding: 6px; }
+      .wordmark { font-size: 1.25rem; }
+      .nav-arrow { width: 2.3rem; min-height: 38px; }
+      .book-btn { min-height: 38px; padding: 0.3rem 0.7rem; font-size: 0.95rem; }
+      .book-btn svg { display: none; }
       body.solo .bible { padding: 1.4rem 1rem 2rem; }
-      .site-header h1 { font-size: 1.9rem; }
+      .chapter-head h1 { font-size: 1.8rem; }
       dialog.picker { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
       .tiles { grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.45rem; }
       .picker-search { font-size: 16px; } /* voorkomt inzoomen op iOS */
@@ -259,8 +310,12 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <div class="header-inner">
+      <a class="home-logo" id="home-logo" href="#genesis/1" aria-label="Naar Genesis 1" title="Naar Genesis 1">
+        <img src="/assets/logo.webp" alt="" width="54" height="54" decoding="async">
+        <span class="wordmark">Midrasj</span>
+      </a>
       <div class="reader-nav">
         <div class="nav-pill" role="group" aria-label="Hoofdstuk kiezen">
           <a id="nav-prev" class="nav-arrow" aria-label="Vorig hoofdstuk" title="Vorig hoofdstuk" aria-disabled="true">‹</a>
@@ -271,15 +326,18 @@
           <a id="nav-next" class="nav-arrow" aria-label="Volgend hoofdstuk" title="Volgend hoofdstuk" aria-disabled="true">›</a>
         </div>
       </div>
-      <div class="breadcrumb" id="breadcrumb">Oude Testament · OpenVertaling</div>
-      <h1 id="title">Genesis 1</h1>
-      <div class="links">
-        <a href="#" id="intro-link" role="button" aria-expanded="false" aria-controls="intro-panel">Inleiding op Genesis</a>
-        <a href="#" data-todo>Revisie voorstellen</a>
-        <a href="#" data-todo id="midrash-suggest-link">Midrasj-suggesties</a>
-      </div>
     </div>
   </header>
+
+  <div class="chapter-head">
+    <div class="breadcrumb" id="breadcrumb">Oude Testament · OpenVertaling</div>
+    <h1 id="title">Genesis 1</h1>
+    <div class="links">
+      <a href="#" id="intro-link" role="button" aria-expanded="false" aria-controls="intro-panel">Inleiding op Genesis</a>
+      <a href="#" data-todo>Revisie voorstellen</a>
+      <a href="#" data-todo id="midrash-suggest-link">Midrasj-suggesties</a>
+    </div>
+  </div>
 
   <div class="container">
     <main class="bible" tabindex="0">
@@ -510,7 +568,9 @@
         else window.scrollTo(0, 0);
         versesShown = true;
         decorateVerses();
+        finishHomeScroll();
       } catch (err) {
+        finishHomeScroll();
         if (token !== loadToken) return;
         $('verses').innerHTML = `<div class="error-box"><p>Fout: ${escapeHtml(err.message)}.${err.notFound ? '' : ' Controleer de environment variables op Vercel.'}</p>`
           + `<p><a href="${escapeHtml(ext)}" target="_blank" rel="noopener">Open dit hoofdstuk op openvertaling.nl ↗</a></p></div>`;
@@ -607,6 +667,7 @@
           for (let n = target.verse; n <= (target.verseEnd ?? target.verse); n++) $(`v${n}`)?.classList.add('target');
           scrollVerseInBible(target.verse, target.verseEnd, { force: true, block: 'center' });
         }
+        finishHomeScroll();
         return;
       }
       loadChapter(target);
@@ -765,7 +826,7 @@
     /** Groep (en passage daarin) op de leeslijn. Hele hoofdstuk: niets (houd de laatste). */
     function activeMidrashBlock() {
       const bar = $('verse-bar');
-      const line = isDesktop() ? 72 : Math.round((bar && !bar.hidden ? bar.getBoundingClientRect().bottom : 0) + 8);
+      const line = isDesktop() ? Math.round(headerHeight() + 72) : Math.round((bar && !bar.hidden ? bar.getBoundingClientRect().bottom : headerHeight()) + 8);
       const regular = [...document.querySelectorAll('.midrash-group:not(#mg-hoofdstuk)')];
       const whole = document.querySelector('#mg-hoofdstuk');
       if (whole && regular.length) {
@@ -827,6 +888,39 @@
       clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => { lastSyncKey = ''; onMidrashIntersect(); }, SYNC_PAUSE_MS + 30);
     }
+    // Hoogte van de vaste kopbalk doorgeven aan sticky kolommen, scroll-marges en de leeslijn.
+    const headerEl = $('site-header');
+    function syncHeaderHeight() {
+      const h = Math.round(headerEl.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--header-h', `${h}px`);
+    }
+    syncHeaderHeight();
+    if (window.ResizeObserver) new ResizeObserver(syncHeaderHeight).observe(headerEl);
+    window.addEventListener('resize', syncHeaderHeight);
+    const headerHeight = () => headerEl.getBoundingClientRect().height;
+
+    // Logo = Home: naar Genesis 1 en helemaal naar boven (ook als we al op Genesis 1 staan).
+    // Het scrollen naar boven gebeurt nadat het hoofdstuk geladen is (anders overschrijft het laden/herstellen van de scrollpositie het).
+    let homeScrollPending = false;
+    function scrollToPageTop() {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (isDesktop()) document.querySelector('.bible').scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function finishHomeScroll() {
+      if (!homeScrollPending) return;
+      homeScrollPending = false;
+      scrollToPageTop();
+      requestAnimationFrame(scrollToPageTop);
+      setTimeout(scrollToPageTop, 150); // na eventuele scroll-herstel van de browser
+    }
+    $('home-logo').addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // nieuw tabblad enz. gewoon laten werken
+      e.preventDefault();
+      homeScrollPending = true;
+      if (location.hash !== '#genesis/1') location.hash = '#genesis/1'; // hashchange → route → laden → finishHomeScroll
+      else finishHomeScroll();
+    });
+
     const bibleEl = document.querySelector('.bible');
     // Alleen echte gebruikersinvoer pauzeert, niet onze eigen soepele scroll.
     ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {

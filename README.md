@@ -75,3 +75,13 @@ met de slugs van de API (`#johannes/3/16`, `#psalmen/119`); kruisverwijzingen op
 - **Data**: `js/boeken-data.js` (boeken, hoofdstukken, groepen) en `data/inleidingen/` worden gegenereerd met
   `node scripts/bouw-boeken.mjs` (haalt `boeken.json` en de boekbestanden van GitHub; optioneel een lokale kopie als argument).
   Afkortingen en groepering staan in dat script.
+
+## Vaste kopbalk met banner en logo
+De kopbalk (`.site-header`) is `position: fixed` bovenaan en 72px hoog (was ±190px). Achtergrond: de banner met thorarol en
+Statenbijbel (`assets/header-banner.webp`, mobiel `header-banner-768.webp`), `background-size: cover`, `background-position: left 66%`
+(zodat de onderkant van de rol en het boek in de smalle strook zichtbaar zijn), met een donkere waas rechts voor de leesbaarheid van de knoppen.
+Links staat het logo (`assets/logo.webp`, witte achtergrond verwijderd) met het woordmerk "Midrasj"; het is de Home-knop naar `#genesis/1`
+(label "Naar Genesis 1") en scrollt naar de bovenkant. Favicon: `assets/favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`.
+De hoofdstuktitel (broodkruimel, h1, links) staat onder de balk en scrollt mee.
+De hoogte staat in `--header-h` (JS werkt hem bij via ResizeObserver). De sticky bijbelkolom, de bron-toggle, de mobiele versbalk en de
+`scroll-margin-top` van verzen en commentaargroepen tellen die hoogte mee.
