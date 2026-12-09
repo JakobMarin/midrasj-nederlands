@@ -86,4 +86,4 @@ De hoofdstuktitel (broodkruimel, h1, links) staat onder de balk en scrollt mee.
 De hoogte staat in `--header-h` (JS werkt hem bij via ResizeObserver). De sticky bijbelkolom, de bron-toggle, de mobiele versbalk en de
 `scroll-margin-top` van verzen en commentaargroepen tellen die hoogte mee.
 Het woordmerk naast het logo luidt "Bijbel ספרים" (Hebreeuws in `<span lang="he" dir="rtl">`, lettertype Noto Serif Hebrew e.d.).
-Op mobiel is de ruimte tussen de hoofdstuklinks en de samenvatting verkleind (kleinere padding boven de bijbelkolom).
+Op mobiel is de ruimte tussen de hoofdstuklinks en de samenvatting verkleind tot ongeveer 8px (kleinere padding boven de bijbelkolom, geen marge boven de samenvatting).
